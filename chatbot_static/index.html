@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Praxis-Assistent</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,300..900;1,300..900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:           #F4F1ED;
+  --surface:      #FFFFFF;
+  --surface-2:    #F8F5F1;
+  --ink:          #1B2734;
+  --ink-2:        #242727;
+  --muted:        #667070;
+  --soft:         #888F8F;
+  --line:         #E8E1D9;
+  --line-2:       #D8DADA;
+
+  --teal:         #0A9E8D;
+  --teal-deep:    #0B4B3F;
+  --teal-dark:    #025B4C;
+  --teal-bright:  #1CC9AB;
+  --teal-soft:    #DFF9F2;
+  --teal-light:   #C1F5E7;
+
+  --r-md:  16px;
+  --r-lg:  24px;
+  --r-xl:  32px;
+  --r-pill: 999px;
+
+  --font: 'Figtree', system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  --shadow-card: 0 1px 3px rgba(11,75,63,.04), 0 8px 24px -8px rgba(11,75,63,.10);
+  --shadow-md:   0 2px 14px rgba(11,75,63,.07), 0 1px 3px rgba(11,75,63,.04);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+html, body { height: 100%; }
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+/* ── Brand bar ─────────────────────────────────────────────────────────── */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 28px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  flex-shrink: 0;
+}
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand-mark {
+  width: 38px; height: 38px;
+  background: var(--teal-deep);
+  border-radius: 11px;
+  display: flex; align-items: center; justify-content: center;
+  color: #fff;
+  flex-shrink: 0;
+}
+.brand-text { display: flex; flex-direction: column; gap: 1px; }
+.brand-title {
+  font-weight: 700;
+  font-size: 1rem;
+  letter-spacing: -.008em;
+  color: var(--ink);
+}
+.brand-sub {
+  font-size: .8rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: var(--teal-soft);
+  color: var(--teal-deep);
+  font-size: .78rem;
+  font-weight: 600;
+  letter-spacing: -.005em;
+  padding: 6px 12px;
+  border-radius: var(--r-pill);
+}
+.status-pill .dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--teal-bright);
+  animation: pulse 1.8s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%,100% { opacity: 1; transform: scale(1); }
+  50%     { opacity: .35; transform: scale(.85); }
+}
+
+/* ── Messages column ─────────────────────────────────────────────────── */
+.shell {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  max-width: 760px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 0 22px;
+  overflow: hidden;
+}
+
+.messages {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 24px 0 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.messages::-webkit-scrollbar { width: 4px; }
+.messages::-webkit-scrollbar-thumb { background: var(--line-2); border-radius: 4px; }
+
+/* Bubbles — same dialogue treatment as the dashboard transcript */
+.bubble {
+  font-size: 1rem;
+  line-height: 1.5;
+  word-break: break-word;
+  white-space: pre-wrap;
+  padding: 14px 18px;
+  border-radius: var(--r-lg);
+  animation: bubbleIn .35s cubic-bezier(.22,1,.36,1) both;
+  max-width: 82%;
+}
+@keyframes bubbleIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: none; }
+}
+.bubble.ai {
+  align-self: flex-start;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-bottom-left-radius: 6px;
+  box-shadow: 0 1px 2px rgba(11,75,63,.04);
+}
+.bubble.user {
+  align-self: flex-end;
+  background: var(--teal-deep);
+  color: #fff;
+  border-bottom-right-radius: 6px;
+  font-weight: 500;
+}
+
+/* Typing dots */
+.typing {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 16px 20px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  border-bottom-left-radius: 6px;
+}
+.typing span {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--teal);
+  opacity: .3;
+  animation: tDot 1.4s ease-in-out infinite;
+}
+.typing span:nth-child(2) { animation-delay: .2s; }
+.typing span:nth-child(3) { animation-delay: .4s; }
+@keyframes tDot {
+  0%,60%,100% { opacity: .3; transform: none; }
+  30%         { opacity: 1; transform: translateY(-3px); }
+}
+
+/* ── Suggestion chips (shown on empty conversation) ──────────────────── */
+.suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0 0 12px;
+}
+.chip {
+  padding: 8px 14px;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: var(--r-pill);
+  font-family: var(--font);
+  font-size: .9rem;
+  font-weight: 500;
+  color: var(--ink-2);
+  cursor: pointer;
+  transition: border-color .18s, background .18s, color .18s;
+}
+.chip:hover {
+  border-color: var(--teal);
+  background: var(--teal-soft);
+  color: var(--teal-deep);
+}
+
+/* ── Pill composer ─────────────────────────────────────────────────── */
+.input-area {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  padding: 12px 14px;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: var(--r-lg);
+  margin: 0 0 14px;
+  flex-shrink: 0;
+  transition: border-color .2s, box-shadow .2s;
+  box-shadow: 0 1px 2px rgba(11,75,63,.04);
+}
+.input-area:focus-within {
+  border-color: var(--teal);
+  box-shadow: 0 0 0 4px var(--teal-soft);
+}
+
+textarea#input {
+  flex: 1;
+  font-family: var(--font);
+  font-size: 1rem;
+  font-weight: 500;
+  border: 0;
+  resize: none;
+  line-height: 1.5;
+  min-height: 40px;
+  max-height: 140px;
+  color: var(--ink);
+  background: transparent;
+  outline: none;
+  padding: 8px 4px;
+}
+textarea#input::placeholder { color: var(--soft); font-weight: 400; }
+textarea#input:disabled { color: var(--muted); }
+
+.send-btn {
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  background: var(--teal-deep);
+  border: 0;
+  color: #fff;
+  cursor: pointer;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background .18s, transform .12s, opacity .18s;
+}
+.send-btn:hover:not(:disabled) { background: var(--teal-dark); }
+.send-btn:active:not(:disabled) { transform: scale(.94); }
+.send-btn:disabled {
+  background: var(--line-2);
+  color: var(--soft);
+  cursor: not-allowed;
+}
+.send-btn svg { width: 16px; height: 16px; display: block; }
+
+/* ── Footer ──────────────────────────────────────────────────────────── */
+.privacy {
+  font-size: .78rem;
+  color: var(--muted);
+  text-align: center;
+  padding: 0 22px 14px;
+  flex-shrink: 0;
+  font-weight: 500;
+}
+.privacy .dot { color: var(--teal); }
+
+/* ── Responsive ──────────────────────────────────────────────────────── */
+@media (max-width: 480px) {
+  body { font-size: 15px; }
+  .topbar { padding-left: 18px; padding-right: 18px; }
+  .shell { padding: 0 16px; }
+  .brand-mark { width: 34px; height: 34px; }
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <div class="brand-mark">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+        <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+      </svg>
+    </div>
+    <div class="brand-text">
+      <span class="brand-title" id="brandTitle">Praxis-Assistent</span>
+      <span class="brand-sub" id="brandSub">Wird geladen…</span>
+    </div>
+  </div>
+  <div class="status-pill" id="statusPill">
+    <span class="dot"></span>
+    <span>Online</span>
+  </div>
+</div>
+
+<div class="shell">
+  <div class="messages" id="messages"></div>
+
+  <div class="suggestions" id="suggestions" style="display:none">
+    <button class="chip" onclick="askSuggested('Wann habt ihr geöffnet?')">Öffnungszeiten</button>
+    <button class="chip" onclick="askSuggested('Wo befindet sich die Praxis?')">Adresse</button>
+    <button class="chip" onclick="askSuggested('Was muss ich zum ersten Termin mitbringen?')">Erster Termin</button>
+    <button class="chip" onclick="askSuggested('Habt ihr Parkmöglichkeiten?')">Parken / ÖPNV</button>
+    <button class="chip" onclick="askSuggested('Wie ist eure Telefonnummer?')">Kontakt</button>
+  </div>
+
+  <div class="input-area">
+    <textarea id="input" placeholder="Ihre Frage zur Praxis…" rows="1"
+              onkeydown="onKey(event)" oninput="onInput()"></textarea>
+    <button class="send-btn" id="sendBtn" onclick="send()" disabled aria-label="Senden">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/>
+      </svg>
+    </button>
+  </div>
+</div>
+
+<p class="privacy">
+  <span class="dot">•</span> Der Assistent beantwortet nur Fragen über die Praxis. Keine medizinische Beratung. Keine Diagnose.
+  <span id="legalLinks" style="display:none; margin-left: 4px;">
+    <a id="privacyLink" href="#" target="_blank" rel="noopener"
+       style="color: var(--teal-deep); font-weight: 500;">Datenschutz</a>
+    <span style="color: var(--line-2); margin: 0 4px;">·</span>
+    <a id="impressumLink" href="#" target="_blank" rel="noopener"
+       style="color: var(--teal-deep); font-weight: 500;">Impressum</a>
+  </span>
+</p>
+
+<script>
+"use strict";
+
+/* ── State ─────────────────────────────────────────────────────────── */
+let sid = null;     // server-issued session id, kept for chat continuity
+let busy = false;
+const $ = id => document.getElementById(id);
+
+/* ── Boot ──────────────────────────────────────────────────────────── */
+async function boot() {
+  try {
+    const r = await fetch("/config");
+    const c = await r.json();
+    if (c.title)    $("brandTitle").textContent = c.title;
+    if (c.practice) $("brandSub").textContent   = c.practice;
+
+    addBubble("ai", c.greeting || "Wie kann ich Ihnen helfen?");
+
+    if (!c.rag_enabled) {
+      addBubble("ai", "(Hinweis: Die Praxis-Wissensbasis ist aktuell nicht aktiviert. Antworten können begrenzt sein.)");
+    } else {
+      $("suggestions").style.display = "flex";
+    }
+
+    // Wire up the legal links from config — show only if both URLs exist
+    if (c.privacy_url || c.impressum_url) {
+      if (c.privacy_url)   $("privacyLink").href   = c.privacy_url;
+      if (c.impressum_url) $("impressumLink").href = c.impressum_url;
+      $("legalLinks").style.display = "inline";
+    }
+  } catch (_) {
+    $("brandSub").textContent = "(Konfiguration nicht erreichbar)";
+    addBubble("ai", "Willkommen! Stellen Sie mir gerne Ihre Frage.");
+  }
+  $("input").focus();
+}
+
+/* ── Send ──────────────────────────────────────────────────────────── */
+async function send() {
+  const text = $("input").value.trim();
+  if (!text || busy) return;
+
+  busy = true;
+  $("sendBtn").disabled = true;
+  $("input").disabled = true;
+  $("suggestions").style.display = "none";
+
+  addBubble("user", text);
+  $("input").value = "";
+  resetHeight();
+
+  showTyping();
+  try {
+    const r = await fetch("/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message: text, session_id: sid }),
+    });
+    removeTyping();
+    if (!r.ok) {
+      const err = await r.json().catch(() => ({ detail: `HTTP ${r.status}` }));
+      throw new Error(err.detail || `HTTP ${r.status}`);
+    }
+    const data = await r.json();
+    sid = data.session_id;
+    addBubble("ai", data.reply);
+  } catch (e) {
+    removeTyping();
+    addBubble("ai", "Entschuldigung — gerade gibt es ein technisches Problem. Bitte versuchen Sie es in einem Moment erneut.");
+    console.error(e);
+  } finally {
+    busy = false;
+    $("input").disabled = false;
+    $("input").focus();
+    updateSendBtn();
+  }
+}
+
+function askSuggested(text) {
+  $("input").value = text;
+  updateSendBtn();
+  send();
+}
+
+/* ── DOM helpers ────────────────────────────────────────────────── */
+function addBubble(who, text) {
+  const el = document.createElement("div");
+  el.className = `bubble ${who}`;
+  el.textContent = text;
+  $("messages").appendChild(el);
+  scroll();
+}
+function showTyping() {
+  if ($("typing")) return;
+  const el = document.createElement("div");
+  el.className = "typing";
+  el.id = "typing";
+  el.innerHTML = "<span></span><span></span><span></span>";
+  $("messages").appendChild(el);
+  scroll();
+}
+function removeTyping() { $("typing")?.remove(); }
+function scroll() {
+  requestAnimationFrame(() => { $("messages").scrollTop = $("messages").scrollHeight; });
+}
+
+function onKey(e) {
+  if (e.key === "Enter" && !e.shiftKey) {
+    e.preventDefault();
+    if (!$("sendBtn").disabled) send();
+  }
+}
+function onInput() { updateSendBtn(); autoResize(); }
+function updateSendBtn() { $("sendBtn").disabled = $("input").value.trim().length === 0 || busy; }
+function autoResize() {
+  const el = $("input");
+  el.style.height = "auto";
+  el.style.height = Math.min(el.scrollHeight, 140) + "px";
+}
+function resetHeight() { $("input").style.height = ""; }
+
+/* ── Go ──────────────────────────────────────────────────────────── */
+boot();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Vorab-Anamnese</title>
+<style>
+  :root {
+    --bg:#eef2f4; --panel:#fff; --ink:#1a2733; --muted:#5c7080;
+    --line:#d2dce2; --accent:#0b5563; --accent-dark:#083f4a; --sel:#0b7a6b;
+  }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { margin:0; font-family:-apple-system,"Helvetica Neue",Arial,sans-serif;
+    background:var(--bg); color:var(--ink); }
+  .wrap { max-width:760px; margin:0 auto; min-height:100vh; display:flex;
+    flex-direction:column; padding:0 22px; }
+
+  .bar { height:6px; background:var(--line); border-radius:3px; margin:18px 0 0; overflow:hidden; }
+  .bar > i { display:block; height:100%; width:0; background:var(--accent);
+    border-radius:3px; transition:width .4s ease; }
+
+  .stage { flex:1; display:flex; flex-direction:column; justify-content:center; padding:26px 0 40px; }
+
+  h1 { font-size:1.5rem; line-height:1.35; margin:0 0 8px; font-weight:600; }
+  .intro { font-size:1.1rem; color:var(--muted); line-height:1.6; margin-bottom:30px; }
+  .qtext { font-size:1.55rem; line-height:1.4; font-weight:600; margin:0 0 28px; }
+
+  .opt { display:block; width:100%; text-align:left; background:var(--panel);
+    border:2px solid var(--line); border-radius:14px; padding:20px 22px;
+    font-size:1.2rem; color:var(--ink); margin-bottom:13px; cursor:pointer;
+    transition:border-color .15s, background .15s, transform .05s; }
+  .opt:active { transform:scale(.99); }
+  .opt.sel { border-color:var(--sel); background:#f0f9f7; }
+  .opt.sel::before { content:"✓ "; color:var(--sel); font-weight:700; }
+
+  textarea, input[type=text] { width:100%; font-size:1.2rem; padding:18px 20px;
+    border:2px solid var(--line); border-radius:14px; font-family:inherit;
+    color:var(--ink); background:var(--panel); resize:vertical; min-height:120px; }
+  textarea:focus, input:focus { outline:none; border-color:var(--accent); }
+
+  .scale { display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between; }
+  .scale button { flex:1 1 16%; min-width:56px; font-size:1.25rem; padding:18px 0;
+    border:2px solid var(--line); border-radius:12px; background:var(--panel);
+    color:var(--ink); cursor:pointer; }
+  .scale button.sel { border-color:var(--sel); background:#f0f9f7; color:var(--sel); font-weight:700; }
+  .scale-ends { display:flex; justify-content:space-between; color:var(--muted);
+    font-size:.95rem; margin:8px 4px 0; }
+
+  .foot { padding:18px 0 30px; }
+  .next { width:100%; font-size:1.2rem; font-weight:600; padding:19px;
+    border:none; border-radius:14px; background:var(--accent); color:#fff;
+    cursor:pointer; transition:background .15s, opacity .15s; }
+  .next:disabled { opacity:.35; }
+  .next:active:not(:disabled){ background:var(--accent-dark); }
+
+  .center { text-align:center; }
+  .big-icon { font-size:3.4rem; margin-bottom:14px; }
+  .halt h1 { color:var(--accent); }
+  .privacy { font-size:.92rem; color:var(--muted); text-align:center; padding:0 0 22px; line-height:1.5; }
+  .hidden { display:none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar"><i id="progress"></i></div>
+  <div class="stage" id="stage"></div>
+  <div class="foot"><button class="next" id="nextBtn" disabled>Weiter</button></div>
+  <div class="privacy" id="privacy"></div>
+</div>
+
+<script>
+let sid = null, current = null, selected = null, totalSteps = 15, step = 0;
+const stage = document.getElementById("stage"),
+      nextBtn = document.getElementById("nextBtn"),
+      progress = document.getElementById("progress"),
+      privacy = document.getElementById("privacy");
+
+start();
+
+async function start() {
+  const r = await fetch("/session/start", { method:"POST" });
+  const d = await r.json();
+  sid = d.session_id;
+  privacy.textContent = "Ihre Angaben bleiben in der Praxis und werden vertraulich behandelt.";
+  // Intro-Screen
+  stage.innerHTML = `<h1>${d.title || "Vorab-Anamnese"}</h1><p class="intro">${d.intro || ""}</p>`;
+  nextBtn.textContent = "Beginnen";
+  nextBtn.disabled = false;
+  nextBtn.onclick = () => renderQuestion(d.question);
+}
+
+function setProgress() { step++; progress.style.width = Math.min(100, (step/totalSteps)*100) + "%"; }
+
+function renderQuestion(q) {
+  current = q; selected = null;
+  setProgress();
+  nextBtn.textContent = "Weiter";
+  nextBtn.disabled = true;
+  nextBtn.onclick = submit;
+
+  let html = `<p class="qtext">${q.text}</p>`;
+
+  if (q.type === "choice" || q.type === "multichoice") {
+    html += q.options.map((o,i) =>
+      `<button class="opt" data-label="${o.label}" onclick="pick(${i}, '${q.type}')">${o.label}</button>`).join("");
+    stage.innerHTML = html;
+    if (q.type === "multichoice") selected = [];
+  }
+  else if (q.type === "scale") {
+    html += `<div class="scale">` +
+      Array.from({length:11}, (_,n)=>`<button onclick="pickScale(${n})">${n}</button>`).join("") +
+      `</div><div class="scale-ends"><span>0 — kein Schmerz</span><span>10 — stärkster Schmerz</span></div>`;
+    stage.innerHTML = html;
+  }
+  else { // text
+    html += `<textarea id="freetext" placeholder="Ihre Antwort…" oninput="onText()"></textarea>`;
+    stage.innerHTML = html;
+  }
+}
+
+function pick(i, type) {
+  const btns = stage.querySelectorAll(".opt");
+  const label = btns[i].dataset.label;
+  if (type === "choice") {
+    btns.forEach(b=>b.classList.remove("sel"));
+    btns[i].classList.add("sel");
+    selected = label;
+    nextBtn.disabled = false;
+  } else {
+    btns[i].classList.toggle("sel");
+    if (!Array.isArray(selected)) selected = [];
+    if (btns[i].classList.contains("sel")) selected.push(label);
+    else selected = selected.filter(x=>x!==label);
+    nextBtn.disabled = selected.length === 0;
+  }
+}
+
+function pickScale(n) {
+  stage.querySelectorAll(".scale button").forEach(b=>b.classList.remove("sel"));
+  stage.querySelectorAll(".scale button")[n].classList.add("sel");
+  selected = String(n);
+  nextBtn.disabled = false;
+}
+
+function onText() {
+  const v = document.getElementById("freetext").value.trim();
+  selected = v;
+  nextBtn.disabled = v.length === 0;
+}
+
+async function submit() {
+  nextBtn.disabled = true;
+  const r = await fetch("/session/answer", {
+    method:"POST", headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({ session_id:sid, question_id:current.id, answer:selected })
+  });
+  const d = await r.json();
+
+  if (d.halt) { showHalt(d.patient_message); return; }
+  if (d.done) { finish(); return; }
+  renderQuestion(d.question);
+}
+
+function showHalt(msg) {
+  progress.style.width = "100%";
+  stage.innerHTML = `<div class="center halt"><div class="big-icon">🤝</div>
+    <h1>Bitte kurz an unser Team wenden</h1><p class="intro">${msg}</p></div>`;
+  nextBtn.classList.add("hidden");
+}
+
+async function finish() {
+  progress.style.width = "100%";
+  stage.innerHTML = `<div class="center"><div class="big-icon">⏳</div>
+    <h1>Einen Moment…</h1><p class="intro">Wir bereiten Ihre Angaben für die Ärztin / den Arzt vor.</p></div>`;
+  nextBtn.classList.add("hidden");
+  await fetch("/session/finish", {
+    method:"POST", headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({ session_id:sid })
+  });
+  stage.innerHTML = `<div class="center"><div class="big-icon">✓</div>
+    <h1>Vielen Dank!</h1><p class="intro">Ihre Angaben wurden übermittelt. Bitte geben Sie das Tablet
+    am Empfang zurück – die Ärztin / der Arzt ist gleich für Sie da.</p></div>`;
+}
+</script>
+</body>
+</html>

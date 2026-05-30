@@ -1,0 +1,1657 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Vorab-Anamnese</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,300..900;1,300..900&display=swap" rel="stylesheet">
+<style>
+/* ════════════════════════════════════════════════════════════════════════════
+   NOA-INSPIRED — Vorab-Anamnese
+   Modern medical SaaS: Figtree sans, deep teal + cream, pill buttons,
+   generously rounded cards. Friendly, premium, trustworthy.
+   ════════════════════════════════════════════════════════════════════════════ */
+
+:root {
+  /* Surfaces */
+  --bg:           #F4F1ED;
+  --surface:      #FFFFFF;
+  --surface-2:    #F8F5F1;
+  --dark-bg:      #0B4B3F;
+
+  /* Ink & text */
+  --ink:          #1B2734;
+  --ink-2:        #242727;
+  --muted:        #667070;
+  --soft:         #888F8F;
+  --line:         #E8E1D9;
+  --line-2:       #D8DADA;
+
+  /* Brand teals (from noa.ai palette) */
+  --teal:         #0A9E8D;
+  --teal-deep:    #0B4B3F;
+  --teal-dark:    #025B4C;
+  --teal-bright:  #1CC9AB;
+  --teal-mint:    #4DE7CA;
+  --teal-soft:    #DFF9F2;
+  --teal-light:   #C1F5E7;
+  --teal-tint:    #F2FCF8;
+
+  /* Status */
+  --error:        #C9392D;
+  --error-soft:   #FFF1EF;
+
+  /* Type */
+  --font:         'Figtree', system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  /* Radii */
+  --r-sm:         8px;
+  --r-md:         16px;
+  --r-lg:         24px;
+  --r-xl:         32px;
+  --r-pill:       999px;
+
+  /* Shadows */
+  --shadow-sm:    0 1px 2px rgba(11, 75, 63, .04);
+  --shadow-md:    0 2px 14px rgba(11, 75, 63, .07), 0 1px 3px rgba(11, 75, 63, .04);
+  --shadow-lg:    0 18px 50px -18px rgba(11, 75, 63, .18), 0 4px 14px rgba(11, 75, 63, .06);
+  --shadow-card:  0 1px 3px rgba(11, 75, 63, .04), 0 8px 24px -8px rgba(11, 75, 63, .10);
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; margin: 0; padding: 0; }
+
+html, body { height: 100%; }
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  height: 100dvh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.hidden { display: none !important; }
+
+/* ── Screen system ───────────────────────────────────────────────────────── */
+.screen {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  animation: pageIn .5s cubic-bezier(.22,1,.36,1) both;
+}
+@keyframes pageIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ── Top brand bar (every screen) ────────────────────────────────────────── */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 28px;
+  flex-shrink: 0;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.brand-mark {
+  width: 32px; height: 32px;
+  background: var(--teal-deep);
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  flex-shrink: 0;
+}
+.brand-name {
+  font-family: var(--font);
+  font-size: .98rem;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: -.005em;
+}
+.topbar-meta {
+  font-family: var(--font);
+  font-size: .82rem;
+  font-weight: 500;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.topbar-meta .dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--teal-bright);
+}
+
+/* ── Eyebrow label ───────────────────────────────────────────────────────── */
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--teal-soft);
+  color: var(--teal-deep);
+  font-family: var(--font);
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  padding: 6px 12px;
+  border-radius: var(--r-pill);
+  margin-bottom: 24px;
+}
+.eyebrow .dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--teal);
+}
+
+/* ── Display headlines ──────────────────────────────────────────────────── */
+.display-h1 {
+  font-family: var(--font);
+  font-size: clamp(2rem, 6vw, 2.7rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -.022em;
+  color: var(--ink);
+}
+.display-h1 .teal { color: var(--teal); }
+.display-h1 em { font-style: normal; color: var(--teal); }
+
+.lede {
+  font-family: var(--font);
+  font-size: 1.02rem;
+  line-height: 1.55;
+  color: var(--muted);
+  max-width: 38ch;
+  font-weight: 400;
+  margin-top: 14px;
+}
+
+/* ── Buttons (pill) ──────────────────────────────────────────────────────── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: var(--font);
+  font-size: .95rem;
+  font-weight: 600;
+  padding: 14px 26px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--teal-deep);
+  color: #fff;
+  cursor: pointer;
+  transition: background .18s ease, transform .12s ease, opacity .18s ease, box-shadow .18s ease;
+  white-space: nowrap;
+  letter-spacing: -.005em;
+}
+.btn:hover:not(:disabled) { background: var(--teal-dark); }
+.btn:active:not(:disabled) { transform: translateY(1px); }
+.btn:disabled { background: var(--line-2); color: var(--soft); cursor: not-allowed; }
+
+.btn-teal {
+  background: var(--teal);
+}
+.btn-teal:hover:not(:disabled) { background: var(--teal-dark); }
+
+.btn-ghost {
+  background: transparent;
+  color: var(--teal-deep);
+  border: 1.5px solid var(--teal-deep);
+}
+.btn-ghost:hover:not(:disabled) { background: var(--teal-soft); }
+
+.btn svg { width: 16px; height: 16px; }
+.btn-arrow {
+  display: inline-block;
+  width: 14px; height: 14px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cline x1='5' y1='12' x2='19' y2='12'/%3E%3Cpolyline points='12 5 19 12 12 19'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+.btn-ghost .btn-arrow {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230B4B3F' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cline x1='5' y1='12' x2='19' y2='12'/%3E%3Cpolyline points='12 5 19 12 12 19'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+.btn .spinner {
+  display: none;
+  width: 15px; height: 15px;
+  border: 2px solid rgba(255,255,255,.3);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin .8s linear infinite;
+}
+.btn.loading .btn-label,
+.btn.loading .btn-arrow { display: none; }
+.btn.loading .spinner { display: block; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ════════════════════════════════════════════════════════════════════════════
+   SCREEN 1 — STAFF
+   ════════════════════════════════════════════════════════════════════════════ */
+#screen-staff { display: flex; flex-direction: column; }
+.staff-shell {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 28px 40px;
+}
+.staff-card {
+  background: var(--surface);
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow-card);
+  padding: 44px 44px 36px;
+  width: 100%;
+  max-width: 520px;
+}
+
+.field { margin-bottom: 22px; }
+.field-row { display: flex; gap: 18px; margin-bottom: 22px; }
+.field-row > .field { flex: 1; margin-bottom: 0; }
+.field-row > .field.small { flex: 0 0 130px; }
+
+.field-label {
+  display: block;
+  font-family: var(--font);
+  font-size: .78rem;
+  font-weight: 600;
+  color: var(--ink-2);
+  margin-bottom: 8px;
+  letter-spacing: -.005em;
+}
+.field-input {
+  width: 100%;
+  font-family: var(--font);
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--ink);
+  background: var(--surface-2);
+  border: 1.5px solid var(--line);
+  border-radius: var(--r-md);
+  padding: 13px 16px;
+  outline: none;
+  transition: border-color .18s, background .18s, box-shadow .18s;
+  -webkit-appearance: none;
+}
+.field-input::placeholder { color: var(--soft); font-weight: 400; }
+.field-input:focus {
+  border-color: var(--teal);
+  background: var(--surface);
+  box-shadow: 0 0 0 4px var(--teal-soft);
+}
+.field-input::-webkit-outer-spin-button,
+.field-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+#staffBtn { width: 100%; margin-top: 6px; padding: 15px 26px; font-size: 1rem; }
+
+.staff-footnote {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 20px;
+  font-size: .82rem;
+  color: var(--muted);
+  font-weight: 500;
+}
+.staff-footnote svg { color: var(--teal); }
+
+/* ════════════════════════════════════════════════════════════════════════════
+   SCREEN 2 — HANDOVER
+   ════════════════════════════════════════════════════════════════════════════ */
+#screen-handover { display: flex; flex-direction: column; }
+.handover-shell {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 28px 40px;
+  text-align: center;
+}
+.handover-card {
+  background: var(--surface);
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow-card);
+  padding: 56px 44px 48px;
+  width: 100%;
+  max-width: 520px;
+}
+.handover-icon-wrap {
+  width: 64px; height: 64px;
+  background: var(--teal-soft);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 24px;
+}
+.handover-icon-wrap svg { color: var(--teal-deep); }
+
+.handover-eyebrow {
+  font-family: var(--font);
+  font-size: .82rem;
+  font-weight: 600;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--teal);
+  margin-bottom: 12px;
+}
+.hw-name {
+  font-family: var(--font);
+  font-size: clamp(2.2rem, 7vw, 2.8rem);
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: -.022em;
+  margin-bottom: 14px;
+  line-height: 1.05;
+}
+.hw-sub {
+  font-family: var(--font);
+  font-size: 1.02rem;
+  color: var(--muted);
+  font-weight: 400;
+  margin-bottom: 36px;
+}
+
+/* ════════════════════════════════════════════════════════════════════════════
+   SCREEN 3 — CONSENT
+   ════════════════════════════════════════════════════════════════════════════ */
+#screen-consent { display: flex; flex-direction: column; }
+.consent-shell {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 28px 40px;
+  overflow-y: auto;
+}
+.consent-card {
+  background: var(--surface);
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow-card);
+  padding: 44px 44px 36px;
+  width: 100%;
+  max-width: 560px;
+}
+.consent-byline {
+  font-family: var(--font);
+  font-size: .92rem;
+  font-weight: 500;
+  color: var(--teal);
+  margin-top: 6px;
+  margin-bottom: 24px;
+}
+
+.consent-list {
+  list-style: none;
+  margin: 0 0 28px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.consent-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  font-family: var(--font);
+  font-size: .98rem;
+  line-height: 1.5;
+  color: var(--ink-2);
+  padding: 14px 16px;
+  background: var(--teal-tint);
+  border-radius: var(--r-md);
+}
+.consent-list li::before {
+  content: '';
+  flex-shrink: 0;
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  background: var(--teal) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E") center/12px no-repeat;
+  margin-top: 1px;
+}
+
+.consent-check-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 24px;
+  padding: 14px 16px;
+  background: var(--surface-2);
+  border-radius: var(--r-md);
+  cursor: pointer;
+  border: 1.5px solid var(--line);
+  transition: border-color .18s, background .18s;
+}
+.consent-check-row:hover { border-color: var(--teal-light); }
+.consent-check-row input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 22px; height: 22px;
+  border: 1.5px solid var(--line-2);
+  background: var(--surface);
+  border-radius: 6px;
+  cursor: pointer;
+  flex-shrink: 0;
+  margin-top: 1px;
+  position: relative;
+  transition: background .15s, border-color .15s;
+}
+.consent-check-row input[type="checkbox"]:checked {
+  background: var(--teal);
+  border-color: var(--teal);
+}
+.consent-check-row input[type="checkbox"]:checked::after {
+  content: '';
+  position: absolute;
+  left: 6px; top: 2px;
+  width: 6px; height: 12px;
+  border-right: 2.5px solid white;
+  border-bottom: 2.5px solid white;
+  transform: rotate(45deg);
+}
+.consent-check-row span {
+  font-family: var(--font);
+  font-size: .95rem;
+  line-height: 1.5;
+  color: var(--ink-2);
+  font-weight: 500;
+}
+
+#consentBtn { width: 100%; padding: 15px 26px; font-size: 1rem; }
+
+/* ════════════════════════════════════════════════════════════════════════════
+   SCREEN 4 — CHAT
+   ════════════════════════════════════════════════════════════════════════════ */
+#screen-chat {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.chat-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 22px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  flex-shrink: 0;
+}
+.chat-mark {
+  width: 38px; height: 38px;
+  background: var(--teal-deep);
+  border-radius: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  flex-shrink: 0;
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+.chat-title { flex: 1; min-width: 0; }
+.chat-title h1 {
+  font-family: var(--font);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: -.008em;
+}
+.chat-title p {
+  font-family: var(--font);
+  font-size: .82rem;
+  color: var(--muted);
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin-top: 1px;
+}
+
+.tts-toggle {
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  background: var(--surface-2);
+  border: 1.5px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  font-size: 0;
+  color: transparent;
+  position: relative;
+  transition: background .18s, border-color .18s;
+}
+.tts-toggle::before {
+  content: '';
+  position: absolute;
+  width: 18px; height: 18px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23667070' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolygon points='11 5 6 9 2 9 2 15 6 15 11 19 11 5'/%3E%3Cline x1='23' y1='9' x2='17' y2='15'/%3E%3Cline x1='17' y1='9' x2='23' y2='15'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+.tts-toggle.active {
+  background: var(--teal-soft);
+  border-color: var(--teal-light);
+}
+.tts-toggle.active::before {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230A9E8D' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolygon points='11 5 6 9 2 9 2 15 6 15 11 19 11 5'/%3E%3Cpath d='M15.54 8.46a5 5 0 0 1 0 7.07'/%3E%3Cpath d='M19.07 4.93a10 10 0 0 1 0 14.14'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+
+/* ── Messages ───────────────────────────────────────────────────────────── */
+.messages {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 22px 22px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 760px;
+  width: 100%;
+  margin: 0 auto;
+}
+.messages::-webkit-scrollbar { width: 4px; }
+.messages::-webkit-scrollbar-thumb { background: var(--line-2); border-radius: 4px; }
+
+.bubble {
+  font-family: var(--font);
+  font-size: 1rem;
+  line-height: 1.5;
+  word-break: break-word;
+  white-space: pre-wrap;
+  padding: 14px 18px;
+  border-radius: var(--r-lg);
+  animation: bubbleIn .35s cubic-bezier(.22,1,.36,1) both;
+  max-width: 80%;
+}
+@keyframes bubbleIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: none; }
+}
+.bubble.ai {
+  align-self: flex-start;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-bottom-left-radius: 6px;
+  box-shadow: var(--shadow-sm);
+}
+.bubble.patient {
+  align-self: flex-end;
+  background: var(--teal-deep);
+  color: #fff;
+  border-bottom-right-radius: 6px;
+  font-weight: 500;
+}
+
+/* Typing */
+.typing {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 16px 20px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  border-bottom-left-radius: 6px;
+  box-shadow: var(--shadow-sm);
+}
+.typing span {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--teal);
+  opacity: .3;
+  animation: tDot 1.4s ease-in-out infinite;
+}
+.typing span:nth-child(2) { animation-delay: .2s; }
+.typing span:nth-child(3) { animation-delay: .4s; }
+@keyframes tDot {
+  0%,60%,100% { opacity: .3; transform: none; }
+  30%         { opacity: 1; transform: translateY(-3px); }
+}
+
+/* ── Input area (pill composer) ──────────────────────────────────────────── */
+.input-area {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  padding: 12px 14px;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: var(--r-lg);
+  margin: 0 auto 14px;
+  max-width: 720px;
+  width: calc(100% - 28px);
+  flex-shrink: 0;
+  transition: border-color .2s, box-shadow .2s;
+  box-shadow: var(--shadow-sm);
+}
+.input-area:focus-within {
+  border-color: var(--teal);
+  box-shadow: 0 0 0 4px var(--teal-soft);
+}
+
+textarea#input {
+  flex: 1;
+  font-family: var(--font);
+  font-size: 1rem;
+  font-weight: 500;
+  border: 0;
+  resize: none;
+  line-height: 1.5;
+  min-height: 40px;
+  max-height: 140px;
+  color: var(--ink);
+  background: transparent;
+  outline: none;
+  padding: 8px 4px;
+}
+textarea#input::placeholder { color: var(--soft); font-weight: 400; }
+textarea#input:disabled { color: var(--muted); }
+
+/* Listen bar */
+.listen-bar {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 4px;
+  min-height: 40px;
+}
+.voice-wave {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 22px;
+  flex-shrink: 0;
+}
+.voice-wave span {
+  width: 3px;
+  background: var(--teal);
+  border-radius: 2px;
+  animation: wv 1.2s ease-in-out infinite;
+}
+.voice-wave .b1 { height: 6px;  animation-delay: 0s;   }
+.voice-wave .b2 { height: 14px; animation-delay: .12s; }
+.voice-wave .b3 { height: 20px; animation-delay: .24s; }
+.voice-wave .b4 { height: 12px; animation-delay: .36s; }
+.voice-wave .b5 { height: 6px;  animation-delay: .48s; }
+@keyframes wv {
+  0%,100% { transform: scaleY(1);  opacity: 1;  }
+  50%     { transform: scaleY(.3); opacity: .5; }
+}
+.listen-bar .transcript {
+  flex: 1;
+  font-family: var(--font);
+  font-size: .94rem;
+  color: var(--muted);
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Mic */
+.mic-btn {
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  background: var(--teal-soft);
+  border: 0;
+  cursor: pointer;
+  flex-shrink: 0;
+  position: relative;
+  transition: background .2s, transform .12s;
+  font-size: 0;
+  color: transparent;
+}
+.mic-btn::before {
+  content: '';
+  position: absolute;
+  left: 50%; top: 50%;
+  transform: translate(-50%, -50%);
+  width: 18px; height: 18px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230B4B3F' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 2a3 3 0 0 1 3 3v7a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3z'/%3E%3Cpath d='M19 10v2a7 7 0 0 1-14 0v-2'/%3E%3Cline x1='12' y1='19' x2='12' y2='23'/%3E%3Cline x1='8' y1='23' x2='16' y2='23'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+.mic-btn:hover:not(.recording) { background: var(--teal-light); }
+.mic-btn.recording {
+  background: var(--teal);
+  animation: micPulse 1.6s ease-in-out infinite;
+}
+.mic-btn.recording::before {
+  width: 11px; height: 11px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='2' fill='white'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+.mic-btn.hidden { display: none; }
+@keyframes micPulse {
+  0%,100% { box-shadow: 0 0 0 0 rgba(10,158,141,.35); }
+  50%     { box-shadow: 0 0 0 10px rgba(10,158,141,0); }
+}
+
+/* Send */
+.send-btn {
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  background: var(--teal-deep);
+  border: 0;
+  color: #fff;
+  cursor: pointer;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background .18s, transform .12s, opacity .18s;
+}
+.send-btn:hover:not(:disabled) { background: var(--teal-dark); }
+.send-btn:active:not(:disabled) { transform: scale(.94); }
+.send-btn:disabled {
+  background: var(--line-2);
+  color: var(--soft);
+  cursor: not-allowed;
+}
+.send-btn svg { width: 16px; height: 16px; display: block; }
+
+/* Privacy footer */
+.privacy {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-family: var(--font);
+  font-size: .78rem;
+  color: var(--muted);
+  text-align: center;
+  padding: 4px 22px 12px;
+  flex-shrink: 0;
+  font-weight: 500;
+}
+.privacy svg { color: var(--teal); flex-shrink: 0; }
+
+/* ── End screens ─────────────────────────────────────────────────────────── */
+.endscreen {
+  align-self: center;
+  text-align: center;
+  background: var(--surface);
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow-card);
+  padding: 48px 36px 36px;
+  max-width: 480px;
+  width: calc(100% - 32px);
+  margin: 22px auto;
+  animation: pageIn .5s cubic-bezier(.22,1,.36,1) both;
+}
+.endscreen .icon {
+  width: 64px; height: 64px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 24px;
+  position: relative;
+}
+.endscreen:not(.halt) .icon { background: var(--teal-soft); }
+.endscreen:not(.halt) .icon::before {
+  content: '';
+  width: 28px; height: 28px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230A9E8D' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+.endscreen.halt .icon { background: var(--error-soft); }
+.endscreen.halt .icon::before {
+  content: '';
+  width: 28px; height: 28px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C9392D' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cline x1='12' y1='8' x2='12' y2='12'/%3E%3Cline x1='12' y1='16' x2='12.01' y2='16'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+.endscreen h2 {
+  font-family: var(--font);
+  font-size: 1.7rem;
+  font-weight: 700;
+  letter-spacing: -.02em;
+  color: var(--ink);
+  margin-bottom: 12px;
+}
+.endscreen.halt h2 { color: var(--error); }
+.endscreen p {
+  font-family: var(--font);
+  font-size: 1rem;
+  color: var(--muted);
+  line-height: 1.55;
+  max-width: 36ch;
+  margin: 0 auto;
+}
+
+.reset-bar {
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+  font-family: var(--font);
+  font-size: .82rem;
+  font-weight: 500;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-feature-settings: "tnum" 1;
+}
+.reset-bar .reset-dot {
+  width: 6px; height: 6px;
+  background: var(--teal);
+  border-radius: 50%;
+  animation: pulse 2s ease-in-out infinite;
+}
+.reset-bar strong { color: var(--ink-2); font-weight: 700; }
+@keyframes pulse {
+  0%,100% { opacity: 1; transform: scale(1); }
+  50%     { opacity: .3; transform: scale(.85); }
+}
+
+/* ── Responsive ──────────────────────────────────────────────────────────── */
+@media (max-width: 480px) {
+  body { font-size: 15px; }
+  .staff-card, .consent-card, .handover-card { padding: 32px 26px 28px; }
+  .topbar, .chat-header { padding-left: 18px; padding-right: 18px; }
+  .messages, .input-area { padding-left: 16px; padding-right: 16px; }
+  .field-row { flex-direction: column; gap: 0; }
+  .field-row > .field { margin-bottom: 22px; }
+  .field-row > .field.small { flex: 1 1 auto; }
+}
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════════════════════════════════════
+     SCREEN 1 — STAFF
+     ════════════════════════════════════════════════════════════════════════════ -->
+<div id="screen-staff" class="screen">
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      </div>
+      <span class="brand-name" id="staffBrandName">Vorab-Anamnese</span>
+    </div>
+    <div class="topbar-meta">
+      <span class="dot"></span>
+      <span>Praxisteam</span>
+    </div>
+  </div>
+
+  <div class="staff-shell">
+    <div class="staff-card">
+      <span class="eyebrow"><span class="dot"></span>Neue Sitzung</span>
+      <h1 class="display-h1">Patientendaten <em>erfassen</em>.</h1>
+      <p class="lede">Bitte tragen Sie Name und Alter ein, anschließend können Sie das Tablet übergeben.</p>
+
+      <div style="height: 30px"></div>
+
+      <div class="field-row">
+        <div class="field">
+          <label class="field-label" for="patientName">Name</label>
+          <input type="text" id="patientName" class="field-input"
+                 placeholder="Vor- und Nachname"
+                 autocomplete="off" autocorrect="off" spellcheck="false"
+                 onkeydown="if(event.key==='Enter') document.getElementById('patientAge').focus()" />
+        </div>
+        <div class="field small">
+          <label class="field-label" for="patientAge">Alter</label>
+          <input type="number" id="patientAge" class="field-input"
+                 placeholder="Jahre" min="1" max="120" inputmode="numeric"
+                 onkeydown="if(event.key==='Enter') staffContinue()" />
+        </div>
+      </div>
+
+      <button class="btn" id="staffBtn" onclick="staffContinue()" disabled>
+        <span class="btn-label">Weiter</span>
+        <span class="btn-arrow"></span>
+        <span class="spinner"></span>
+      </button>
+
+      <p class="staff-footnote">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        Nur für das Praxisteam sichtbar
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════════════════════
+     SCREEN 2 — HANDOVER
+     ════════════════════════════════════════════════════════════════════════════ -->
+<div id="screen-handover" class="screen hidden">
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      </div>
+      <span class="brand-name">Vorab-Anamnese</span>
+    </div>
+    <div class="topbar-meta">Schritt 2 von 3</div>
+  </div>
+
+  <div class="handover-shell">
+    <div class="handover-card">
+      <div class="handover-icon-wrap">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 7L9 18l-5-5"/>
+        </svg>
+      </div>
+      <p class="handover-eyebrow">Bereit</p>
+      <div class="hw-name" id="handoverName"></div>
+      <p class="hw-sub">Bitte übergeben Sie das Tablet.</p>
+      <button class="btn btn-ghost" onclick="goToConsent()">
+        <span>Weiter zum Datenschutzhinweis</span>
+        <span class="btn-arrow"></span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════════════════════
+     SCREEN 3 — CONSENT
+     ════════════════════════════════════════════════════════════════════════════ -->
+<div id="screen-consent" class="screen hidden">
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      </div>
+      <span class="brand-name">Vorab-Anamnese</span>
+    </div>
+    <div class="topbar-meta">Schritt 3 von 3</div>
+  </div>
+
+  <div class="consent-shell">
+    <div class="consent-card">
+      <span class="eyebrow"><span class="dot"></span>Datenschutz</span>
+      <h1 class="display-h1">Ihre Daten bleiben <em>sicher</em>.</h1>
+      <p class="consent-byline" id="consentPracticeName">Vorab-Anamnese</p>
+
+      <ul class="consent-list">
+        <li>Ihre Antworten dienen ausschließlich der ärztlichen Behandlung heute.</li>
+        <li>Die Daten verbleiben in der Praxis — keine Cloud, keine Weitergabe an Dritte.</li>
+        <li>Die Daten werden nach Ihrem Besuch automatisch gelöscht.</li>
+        <li>Sie können die Befragung jederzeit abbrechen — sprechen Sie einfach das Personal an.</li>
+      </ul>
+
+      <p style="font-size:.92rem; color:var(--ink-2); margin: -8px 0 22px; line-height: 1.5;">
+        Vollständige Informationen nach Art. 13 DSGVO:
+        <a href="/datenschutz" target="_blank" rel="noopener"
+           style="color:var(--teal); font-weight:600; text-decoration: underline; text-underline-offset: 3px;">
+          Datenschutzerklärung öffnen ↗
+        </a>
+      </p>
+
+      <label class="consent-check-row">
+        <input type="checkbox" id="consentCheck" onchange="validateConsent()" />
+        <span>Ich habe die <a href="/datenschutz" target="_blank" rel="noopener" style="color:var(--teal); font-weight:600;">Datenschutzhinweise</a> gelesen und stimme der Befragung zu.</span>
+      </label>
+
+      <button class="btn" id="consentBtn" onclick="acceptConsent()" disabled>
+        <span class="btn-label">Gespräch beginnen</span>
+        <span class="btn-arrow"></span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════════════════════
+     SCREEN 4 — CHAT
+     ════════════════════════════════════════════════════════════════════════════ -->
+<div id="screen-chat" class="screen hidden">
+
+  <div class="chat-header">
+    <div class="chat-mark">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    </div>
+    <div class="chat-title">
+      <h1>Vorab-Anamnese</h1>
+      <p id="chatSubtitle">Bitte beantworten Sie die Fragen.</p>
+    </div>
+    <button class="tts-toggle active" id="ttsToggle" onclick="toggleTTS()" title="Sprachausgabe ein/aus" aria-label="Sprachausgabe"></button>
+  </div>
+
+  <div class="messages" id="messages"></div>
+
+  <div class="input-area" id="inputArea">
+    <textarea id="input" placeholder="Ihre Antwort…" rows="1" disabled
+              onkeydown="onKey(event)" oninput="onInput()"></textarea>
+
+    <div class="listen-bar hidden" id="listenBar">
+      <div class="voice-wave">
+        <span class="b1"></span><span class="b2"></span><span class="b3"></span>
+        <span class="b4"></span><span class="b5"></span>
+      </div>
+      <span class="transcript" id="liveTranscript">Ich höre zu…</span>
+    </div>
+
+    <button class="mic-btn hidden" id="micBtn" onclick="toggleMic()" aria-label="Spracheingabe"></button>
+
+    <button class="send-btn" id="sendBtn" onclick="send()" disabled aria-label="Senden">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+    </button>
+  </div>
+
+  <p class="privacy" id="privacyNote">
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+    Ihre Angaben bleiben in der Praxis und werden vertraulich behandelt.
+  </p>
+</div>
+
+<script>
+"use strict";
+
+/* ── State ─────────────────────────────────────────────────────────────── */
+let sid           = null;
+let patientName   = "";
+let firstMessage  = "";
+let busy          = false;
+let isSpeaking    = false;
+let ttsOn         = true;
+let isListening   = false;
+let resetMinutes  = 5;
+let resetTimer    = null;
+
+/* ── Capability detection ─────────────────────────────────────────────── */
+const hasTTS = "speechSynthesis" in window;
+const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
+const hasSTT = !!SpeechRecognitionAPI;
+const hasMediaRecorder = !!(navigator.mediaDevices?.getUserMedia && window.MediaRecorder);
+
+/* ── DOM refs ─────────────────────────────────────────────────────────── */
+const $ = id => document.getElementById(id);
+
+/* ── Config laden ─────────────────────────────────────────────────────── */
+async function loadConfig() {
+  try {
+    const r = await fetch("/config");
+    if (!r.ok) return;
+    const c = await r.json();
+    if (c.practice_name) {
+      $("staffBrandName").textContent   = c.practice_name;
+      $("consentPracticeName").textContent = c.practice_name;
+    }
+    if (c.tablet_reset_minutes) {
+      resetMinutes = c.tablet_reset_minutes;
+    }
+  } catch (_) {}
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   SCREEN 1 — Staff form
+═══════════════════════════════════════════════════════════════ */
+["patientName","patientAge"].forEach(id => {
+  $(id).addEventListener("input", validateStaff);
+});
+
+function validateStaff() {
+  const name = $("patientName").value.trim();
+  const age  = parseInt($("patientAge").value);
+  $("staffBtn").disabled = !(name.length >= 2 && age >= 1 && age <= 120);
+}
+
+async function staffContinue() {
+  const name = $("patientName").value.trim();
+  const age  = parseInt($("patientAge").value);
+  if (!name || !age) return;
+
+  patientName = name;
+  $("staffBtn").disabled = true;
+  $("staffBtn").classList.add("loading");
+
+  try {
+    const r = await fetch("/session/start", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, age }),
+    });
+    if (!r.ok) throw new Error(await r.text());
+    const d = await r.json();
+    sid          = d.session_id;
+    firstMessage = d.message;
+  } catch (e) {
+    $("staffBtn").disabled = false;
+    $("staffBtn").classList.remove("loading");
+    alert("Fehler beim Starten: " + e.message);
+    return;
+  }
+
+  $("staffBtn").classList.remove("loading");
+  $("handoverName").textContent = patientName;
+  showScreen("handover");
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   SCREEN 2 — Handover → Consent
+═══════════════════════════════════════════════════════════════ */
+function goToConsent() {
+  showScreen("consent");
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   SCREEN 3 — Consent
+═══════════════════════════════════════════════════════════════ */
+function validateConsent() {
+  $("consentBtn").disabled = !$("consentCheck").checked;
+}
+
+async function acceptConsent() {
+  if (!$("consentCheck").checked) return;
+
+  showScreen("chat");
+  $("chatSubtitle").textContent = "Hallo, " + patientName.split(" ")[0] + "!";
+
+  if (hasSTT || hasMediaRecorder) {
+    $("micBtn").classList.remove("hidden");
+  }
+
+  if (hasTTS) await loadVoices();
+
+  addBubble("ai", firstMessage);
+  if (ttsOn && hasTTS) await speak(firstMessage);
+
+  enableInput();
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   SCREEN 4 — Chat
+═══════════════════════════════════════════════════════════════ */
+
+async function send() {
+  const text = $("input").value.trim();
+  if (!text || busy) return;
+
+  busy = true;
+  disableInput();
+  addBubble("patient", text);
+  $("input").value = "";
+  resetHeight();
+  stopSpeaking();
+
+  showTyping();
+  try {
+    const r = await fetch("/session/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ session_id: sid, message: text }),
+    });
+    if (!r.ok) throw new Error("chat failed");
+    const d = await r.json();
+    removeTyping();
+
+    if (d.halt) {
+      if (d.message) addBubble("ai", d.message);
+      await sleep(400);
+      showHalt(d.patient_message);
+      return;
+    }
+
+    addBubble("ai", d.message);
+    if (ttsOn && hasTTS) await speak(d.message);
+
+    if (d.done) {
+      await finish();
+      return;
+    }
+
+    enableInput();
+  } catch (e) {
+    removeTyping();
+    addBubble("ai", "Entschuldigung – technisches Problem. Bitte versuchen Sie es erneut.");
+    enableInput();
+  }
+}
+
+/* ── Voice input ── */
+let recognition     = null;
+let mediaRecorder   = null;
+let audioChunks     = [];
+let finalTranscript = "";
+
+function toggleMic() {
+  if (isListening) stopListening();
+  else             startListening();
+}
+
+function startListening() {
+  if (isSpeaking) {
+    stopSpeaking();
+  } else if (busy) {
+    return;
+  }
+  if (hasSTT)             startBrowserSTT();
+  else if (hasMediaRecorder) startWhisperSTT();
+}
+
+function startBrowserSTT() {
+  try {
+    recognition = new SpeechRecognitionAPI();
+    recognition.lang = "de-DE";
+    recognition.continuous = false;
+    recognition.interimResults = true;
+    finalTranscript = "";
+
+    recognition.onstart = () => setListeningUI(true);
+
+    recognition.onresult = (e) => {
+      let interim = "";
+      for (const result of e.results) {
+        if (result.isFinal) finalTranscript += result[0].transcript + " ";
+        else interim += result[0].transcript;
+      }
+      const display = (finalTranscript + interim).trim();
+      $("liveTranscript").textContent = display || "Ich höre zu…";
+    };
+
+    recognition.onend = () => {
+      setListeningUI(false);
+      const text = finalTranscript.trim();
+      if (text) { $("input").value = text; updateSendBtn(); send(); }
+      else if (hasMediaRecorder) {
+        startWhisperSTT();
+      }
+    };
+
+    recognition.onerror = (e) => {
+      setListeningUI(false);
+      if (e.error === "not-allowed") {
+        addBubble("ai", "Mikrofon-Zugriff verweigert. Bitte in den Browser-Einstellungen erlauben.");
+      } else if (e.error === "network") {
+        if (hasMediaRecorder) startWhisperSTT();
+        else addBubble("ai", "Spracherkennung nicht verfügbar. Bitte tippen Sie.");
+      } else if (e.error !== "aborted" && e.error !== "no-speech") {
+        addBubble("ai", "Sprachaufnahme fehlgeschlagen. Bitte tippen Sie Ihre Antwort.");
+      }
+    };
+
+    recognition.start();
+  } catch (err) {
+    if (hasMediaRecorder) startWhisperSTT();
+    else addBubble("ai", "Spracherkennung nicht verfügbar. Bitte tippen Sie.");
+  }
+}
+
+async function startWhisperSTT() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    addBubble("ai", "Mikrofon wird von diesem Browser nicht unterstützt. Bitte tippen Sie.");
+    return;
+  }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    audioChunks  = [];
+
+    const mimeType = ["audio/webm;codecs=opus","audio/webm","audio/ogg","audio/mp4"]
+      .find(t => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)) || "";
+    const ext = mimeType.includes("mp4") ? "recording.mp4"
+              : mimeType.includes("ogg") ? "recording.ogg"
+              : "recording.webm";
+
+    mediaRecorder = mimeType
+      ? new MediaRecorder(stream, { mimeType })
+      : new MediaRecorder(stream);
+
+    mediaRecorder.ondataavailable = e => { if (e.data?.size > 0) audioChunks.push(e.data); };
+
+    mediaRecorder.onstop = async () => {
+      stream.getTracks().forEach(t => t.stop());
+      setListeningUI(false);
+      if (!audioChunks.length) return;
+      const usedMime = mediaRecorder.mimeType || mimeType || "audio/webm";
+      const blob = new Blob(audioChunks, { type: usedMime });
+      const form = new FormData();
+      form.append("audio", blob, ext);
+      try {
+        const r = await fetch("/transcribe", { method: "POST", body: form });
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        const d = await r.json();
+        const txt = (d.text || d.transcript || "").trim();
+        if (txt) { $("input").value = txt; updateSendBtn(); send(); }
+        else addBubble("ai", "Konnte Sie nicht verstehen. Bitte noch einmal oder tippen Sie.");
+      } catch {
+        addBubble("ai", "Spracherkennung nicht verfügbar. Bitte tippen Sie Ihre Antwort.");
+      }
+    };
+
+    mediaRecorder.start(250);
+    setListeningUI(true);
+    setTimeout(() => { if (isListening) stopListening(); }, 30000);
+  } catch (err) {
+    if (err.name === "NotAllowedError") {
+      addBubble("ai", "Mikrofon-Zugriff verweigert. Bitte in den Browser-Einstellungen erlauben.");
+    } else if (err.name === "NotFoundError") {
+      addBubble("ai", "Kein Mikrofon gefunden. Bitte tippen Sie Ihre Antwort.");
+    } else {
+      addBubble("ai", "Mikrofon nicht verfügbar. Bitte tippen Sie Ihre Antwort.");
+    }
+  }
+}
+
+function stopListening() {
+  recognition?.stop();
+  if (mediaRecorder?.state === "recording") mediaRecorder.stop();
+}
+
+function setListeningUI(on) {
+  isListening = on;
+  const mic   = $("micBtn");
+  const input = $("input");
+  const bar   = $("listenBar");
+
+  if (on) {
+    mic.classList.add("recording");
+    input.classList.add("hidden");
+    bar.classList.remove("hidden");
+    $("liveTranscript").textContent = "Ich höre zu…";
+    $("sendBtn").disabled = true;
+  } else {
+    mic.classList.remove("recording");
+    input.classList.remove("hidden");
+    bar.classList.add("hidden");
+  }
+}
+
+/* ── TTS ── */
+let currentAudio  = null;
+let voices        = [];
+let _speakVersion = 0;
+let _speakResolve = null;
+
+if ("speechSynthesis" in window) {
+  speechSynthesis.getVoices();
+  speechSynthesis.onvoiceschanged = () => { voices = speechSynthesis.getVoices(); };
+}
+
+function loadVoices() { return Promise.resolve(); }
+
+function stopSpeaking() {
+  isSpeaking = false;
+  _speakVersion++;
+  if (_speakResolve) { _speakResolve(); _speakResolve = null; }
+  if (currentAudio) { currentAudio.pause(); currentAudio.src = ""; currentAudio = null; }
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+}
+
+async function speak(text) {
+  if (!ttsOn) return;
+  stopSpeaking();
+  isSpeaking = true;
+  const myVer = _speakVersion;
+
+  await new Promise(resolve => {
+    _speakResolve = resolve;
+
+    (async () => {
+      try {
+        const r = await fetch("/tts", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text }),
+        });
+        if (myVer !== _speakVersion) { resolve(); return; }
+        if (!r.ok) throw new Error("TTS HTTP " + r.status);
+        const blob = await r.blob();
+        if (myVer !== _speakVersion) { resolve(); return; }
+        const url  = URL.createObjectURL(blob);
+        currentAudio = new Audio(url);
+        const done = () => {
+          if (myVer !== _speakVersion) return;
+          URL.revokeObjectURL(url);
+          currentAudio = null;
+          isSpeaking   = false;
+          resolve();
+        };
+        currentAudio.onended = done;
+        currentAudio.onerror = done;
+        currentAudio.play().catch(done);
+        return;
+      } catch (e) {
+        if (myVer !== _speakVersion) { resolve(); return; }
+        console.warn("[TTS] Backend fehlgeschlagen, Browser-Fallback:", e);
+      }
+
+      if (!("speechSynthesis" in window)) { isSpeaking = false; resolve(); return; }
+      speechSynthesis.cancel();
+      const utt  = new SpeechSynthesisUtterance(text);
+      utt.lang   = "de-DE";
+      utt.rate   = 0.9;
+      const voice = voices.find(v => v.lang === "de-DE")
+                 || voices.find(v => v.lang.startsWith("de"))
+                 || null;
+      if (voice) utt.voice = voice;
+      const synDone = () => {
+        if (myVer !== _speakVersion) return;
+        isSpeaking = false;
+        resolve();
+      };
+      utt.onend   = synDone;
+      utt.onerror = synDone;
+      speechSynthesis.speak(utt);
+    })();
+  });
+
+  if (myVer === _speakVersion) {
+    isSpeaking    = false;
+    _speakResolve = null;
+  }
+}
+
+function toggleTTS() {
+  ttsOn = !ttsOn;
+  const btn = $("ttsToggle");
+  btn.classList.toggle("active", ttsOn);
+  if (!ttsOn) stopSpeaking();
+}
+
+/* ── End screens ── */
+async function finish() {
+  hideInputArea();
+  addBubble("ai", "Ich bereite Ihre Angaben für die Ärztin / den Arzt vor …");
+
+  let ok = false;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const r = await fetch("/session/finish", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ session_id: sid }),
+      });
+      if (r.ok) { ok = true; break; }
+      console.warn("[finish] HTTP", r.status, await r.text().catch(() => ""));
+    } catch (e) {
+      console.warn("[finish] Versuch", attempt + 1, "fehlgeschlagen:", e);
+    }
+    if (!ok && attempt === 0) await sleep(2000);
+  }
+
+  if (!ok) {
+    console.warn("[finish] Zusammenfassung konnte nicht erstellt werden. Gesprächsprotokoll ist gespeichert.");
+  }
+
+  const el = document.createElement("div");
+  el.className = "endscreen";
+  el.innerHTML = `
+    <div class="icon"></div>
+    <h2>Vielen Dank!</h2>
+    <p>Ihre Angaben wurden übermittelt.
+       Bitte geben Sie das Tablet am Empfang zurück —
+       die Ärztin / der Arzt ist gleich für Sie da.</p>
+    <div class="reset-bar">
+      <span class="reset-dot"></span>
+      <span>Tablet wird in <strong id="resetCountdown">${formatCountdown(resetMinutes * 60)}</strong> zurückgesetzt</span>
+    </div>`;
+  $("messages").appendChild(el);
+  scroll();
+  startResetTimer();
+}
+
+function showHalt(msg) {
+  hideInputArea();
+  stopSpeaking();
+  const el = document.createElement("div");
+  el.className = "endscreen halt";
+  el.innerHTML = `
+    <div class="icon"></div>
+    <h2>Bitte kurz an unser Team wenden</h2>
+    <p>${escHtml(msg)}</p>
+    <div class="reset-bar">
+      <span class="reset-dot"></span>
+      <span>Tablet wird in <strong id="resetCountdown">${formatCountdown(resetMinutes * 60)}</strong> zurückgesetzt</span>
+    </div>`;
+  $("messages").appendChild(el);
+  scroll();
+  startResetTimer();
+}
+
+function formatCountdown(secs) {
+  const m = Math.floor(secs / 60);
+  const s = secs % 60;
+  return `${m}:${s.toString().padStart(2, "0")}`;
+}
+
+function startResetTimer() {
+  let secs = resetMinutes * 60;
+  if (resetTimer) clearInterval(resetTimer);
+  resetTimer = setInterval(() => {
+    secs--;
+    const el = $("resetCountdown");
+    if (el) el.textContent = formatCountdown(secs);
+    if (secs <= 0) {
+      clearInterval(resetTimer);
+      resetTimer = null;
+      resetTablet();
+    }
+  }, 1000);
+}
+
+function resetTablet() {
+  stopSpeaking();
+  if (resetTimer) { clearInterval(resetTimer); resetTimer = null; }
+
+  sid = null;
+  patientName = "";
+  firstMessage = "";
+  busy = false;
+  ttsOn = true;
+  isListening = false;
+
+  $("messages").innerHTML = "";
+  $("input").value = "";
+  $("input").disabled = true;
+  $("sendBtn").disabled = true;
+  $("patientName").value = "";
+  $("patientAge").value = "";
+  $("consentCheck").checked = false;
+  $("consentBtn").disabled = true;
+  $("inputArea").classList.remove("hidden");
+  $("privacyNote").classList.remove("hidden");
+  $("ttsToggle").classList.add("active");
+  $("micBtn").classList.add("hidden");
+
+  validateStaff();
+  showScreen("staff");
+}
+
+function addBubble(who, text) {
+  const el = document.createElement("div");
+  el.className = `bubble ${who}`;
+  el.textContent = text;
+  $("messages").appendChild(el);
+  scroll();
+}
+
+function showTyping() {
+  if ($("typing")) return;
+  const el = document.createElement("div");
+  el.className = "typing";
+  el.id = "typing";
+  el.innerHTML = "<span></span><span></span><span></span>";
+  $("messages").appendChild(el);
+  scroll();
+}
+
+function removeTyping() { $("typing")?.remove(); }
+
+function enableInput() {
+  const inp = $("input");
+  inp.disabled = false;
+  inp.placeholder = "Ihre Antwort…";
+  updateSendBtn();
+  inp.focus();
+  busy = false;
+}
+
+function disableInput() {
+  $("input").disabled = true;
+  $("sendBtn").disabled = true;
+}
+
+function hideInputArea() {
+  $("inputArea").classList.add("hidden");
+  $("privacyNote").classList.add("hidden");
+}
+
+function onInput() { updateSendBtn(); autoResize(); }
+function updateSendBtn() { $("sendBtn").disabled = $("input").value.trim().length === 0; }
+function autoResize() {
+  const el = $("input");
+  el.style.height = "auto";
+  el.style.height = Math.min(el.scrollHeight, 140) + "px";
+}
+function resetHeight() { $("input").style.height = ""; }
+function onKey(e) {
+  if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); if (!$("sendBtn").disabled) send(); }
+}
+
+function showScreen(name) {
+  ["screen-staff","screen-handover","screen-consent","screen-chat"].forEach(id => {
+    $(id).classList.toggle("hidden", id !== `screen-${name}`);
+  });
+}
+
+function scroll() {
+  requestAnimationFrame(() => { $("messages").scrollTop = $("messages").scrollHeight; });
+}
+function sleep(ms)  { return new Promise(r => setTimeout(r, ms)); }
+function escHtml(s) {
+  return String(s||"")
+    .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+
+loadConfig();
+</script>
+
+<footer style="
+  flex-shrink: 0;
+  padding: 7px 16px;
+  background: var(--bg);
+  border-top: 1px solid var(--line);
+  display: flex; justify-content: center; gap: 18px;
+  font-family: var(--font); font-size: .74rem; font-weight: 500;
+  color: var(--muted);
+">
+  <a href="/impressum" target="_blank" rel="noopener"
+     style="color: var(--muted); text-decoration: none;"
+     onmouseover="this.style.color='var(--teal-deep)'"
+     onmouseout="this.style.color='var(--muted)'">Impressum</a>
+  <span style="color: var(--rule);">·</span>
+  <a href="/datenschutz" target="_blank" rel="noopener"
+     style="color: var(--muted); text-decoration: none;"
+     onmouseover="this.style.color='var(--teal-deep)'"
+     onmouseout="this.style.color='var(--muted)'">Datenschutz</a>
+</footer>
+</body>
+</html>

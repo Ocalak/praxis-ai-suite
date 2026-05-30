@@ -1,0 +1,161 @@
+{
+  "_README": "Dies ist der Fragebogen. JEDE Frage hat eine id, einen Text, einen Typ und optional Verzweigungen und Warnzeichen. Sie und die Ärztin/der Arzt können diese Datei direkt bearbeiten – ohne Programmierkenntnisse. Nach dem Speichern die App neu starten. ENTWURF – medizinisch zu prüfen.",
+  "_types": "type kann sein: 'choice' (Auswahl), 'multichoice' (Mehrfachauswahl), 'scale' (0-10), 'text' (Freitext), 'bodymap' (Körperregion als Auswahl).",
+  "_red_flags": "Eine Option mit \"red_flag\": true unterbricht das Interview sofort und alarmiert das Praxisteam. \"flag_reason\" erklärt warum (nur für das Team sichtbar, nie für die Patient:innen).",
+  "_branching": "\"next\" auf einer Option springt zu einer bestimmten Frage-id. Ohne \"next\" geht es zur nächsten Frage in der Liste.",
+
+  "title": "Orthopädische Vorab-Anamnese",
+  "intro": "Guten Tag. Bevor Sie die Ärztin/der Arzt sieht, möchten wir Ihnen einige Fragen stellen, damit das Gespräch gut vorbereitet ist. Das dauert nur wenige Minuten. Ihre Angaben werden vertraulich behandelt und bleiben in der Praxis.",
+
+  "questions": [
+    {
+      "id": "main_complaint",
+      "text": "Was führt Sie heute zu uns? Beschreiben Sie kurz Ihre Hauptbeschwerde.",
+      "type": "text"
+    },
+    {
+      "id": "region",
+      "text": "Welche Körperregion ist betroffen?",
+      "type": "choice",
+      "options": [
+        {"label": "Knie"},
+        {"label": "Schulter"},
+        {"label": "Rücken / Wirbelsäule", "next": "back_redflags"},
+        {"label": "Hüfte"},
+        {"label": "Fuß / Sprunggelenk"},
+        {"label": "Hand / Handgelenk"},
+        {"label": "Andere"}
+      ]
+    },
+    {
+      "id": "onset",
+      "text": "Seit wann bestehen die Beschwerden?",
+      "type": "choice",
+      "options": [
+        {"label": "Weniger als 6 Wochen (akut)"},
+        {"label": "6 Wochen bis 3 Monate"},
+        {"label": "Länger als 3 Monate (chronisch)"}
+      ]
+    },
+    {
+      "id": "cause",
+      "text": "Wie sind die Beschwerden entstanden?",
+      "type": "choice",
+      "options": [
+        {"label": "Durch einen Unfall oder Sturz", "next": "trauma_check"},
+        {"label": "Durch Überlastung / Sport"},
+        {"label": "Schleichend, ohne erkennbaren Anlass"},
+        {"label": "Weiß ich nicht"}
+      ]
+    },
+    {
+      "id": "trauma_check",
+      "text": "Nach dem Unfall: Haben Sie eine offene Wunde, eine sichtbare Fehlstellung oder können Sie das Gelenk gar nicht mehr belasten?",
+      "type": "choice",
+      "options": [
+        {"label": "Ja", "red_flag": true, "flag_reason": "Mögliche Fraktur/Luxation oder offene Verletzung – keine Wartebefragung, sofort ärztlich abklären."},
+        {"label": "Nein"}
+      ]
+    },
+    {
+      "id": "pain_rest",
+      "text": "Wie stark sind Ihre Schmerzen in RUHE?",
+      "type": "scale"
+    },
+    {
+      "id": "pain_load",
+      "text": "Wie stark sind Ihre Schmerzen bei BELASTUNG?",
+      "type": "scale"
+    },
+    {
+      "id": "pain_char",
+      "text": "Wie würden Sie den Schmerz beschreiben?",
+      "type": "multichoice",
+      "options": [
+        {"label": "Stechend"},
+        {"label": "Dumpf"},
+        {"label": "Brennend"},
+        {"label": "Ausstrahlend in andere Körperteile"}
+      ]
+    },
+    {
+      "id": "night_pain",
+      "text": "Haben Sie nachts oder in Ruhe Schmerzen, und haben Sie ungewollt an Gewicht verloren?",
+      "type": "choice",
+      "options": [
+        {"label": "Beides ja", "red_flag": true, "flag_reason": "Ruhe-/Nachtschmerz mit Gewichtsverlust – abklärungsbedürftig (u. a. Tumor-Red-Flag)."},
+        {"label": "Nur Nachtschmerz"},
+        {"label": "Nein, keins von beidem"}
+      ]
+    },
+    {
+      "id": "function",
+      "text": "Ist Ihre Beweglichkeit eingeschränkt? Welche Beschwerden haben Sie zusätzlich?",
+      "type": "multichoice",
+      "options": [
+        {"label": "Bewegung eingeschränkt"},
+        {"label": "Schwellung"},
+        {"label": "Rötung oder Überwärmung"},
+        {"label": "Gefühl des Wegknickens / Instabilität"},
+        {"label": "Keins davon"}
+      ]
+    },
+    {
+      "id": "neuro_check",
+      "text": "Haben Sie Taubheitsgefühle im Schritt-/Gesäßbereich oder Probleme, Blase oder Darm zu kontrollieren?",
+      "type": "choice",
+      "options": [
+        {"label": "Ja", "red_flag": true, "flag_reason": "V. a. Cauda-equina-Syndrom – Notfall, sofort ärztlich."},
+        {"label": "Nein"}
+      ]
+    },
+    {
+      "id": "calf_check",
+      "text": "Haben Sie eine einseitige Schwellung oder Schmerzen in der Wade?",
+      "type": "choice",
+      "options": [
+        {"label": "Ja", "red_flag": true, "flag_reason": "V. a. tiefe Venenthrombose – ärztlich abklären."},
+        {"label": "Nein"}
+      ]
+    },
+    {
+      "id": "prior_treatment",
+      "text": "Wurden diese Beschwerden bereits behandelt? (z. B. Physiotherapie, Spritzen, Medikamente, Operationen)",
+      "type": "text"
+    },
+    {
+      "id": "medications",
+      "text": "Nehmen Sie regelmäßig Medikamente ein? Bitte nennen Sie sie. Nehmen Sie Blutverdünner?",
+      "type": "text"
+    },
+    {
+      "id": "allergies",
+      "text": "Haben Sie bekannte Allergien?",
+      "type": "text"
+    },
+    {
+      "id": "conditions",
+      "text": "Haben Sie relevante Vorerkrankungen?",
+      "type": "multichoice",
+      "options": [
+        {"label": "Diabetes"},
+        {"label": "Rheuma"},
+        {"label": "Osteoporose"},
+        {"label": "Keine davon"}
+      ]
+    }
+  ],
+
+  "branch_blocks": {
+    "back_redflags": {
+      "_comment": "Wird angesprungen, wenn 'Rücken/Wirbelsäule' gewählt wurde. Stellt zuerst die kritischen Rücken-Fragen, dann zurück zum normalen Ablauf bei 'onset'.",
+      "id": "back_redflags",
+      "text": "Bei Rückenbeschwerden ist uns wichtig: Haben Sie Taubheit im Schritt-/Gesäßbereich, Probleme mit Blase/Darm oder eine plötzliche Schwäche in den Beinen?",
+      "type": "choice",
+      "options": [
+        {"label": "Ja", "red_flag": true, "flag_reason": "V. a. Cauda-equina-Syndrom oder neurologischer Notfall – sofort ärztlich.", "next": "onset"},
+        {"label": "Nein", "next": "onset"}
+      ]
+    }
+  }
+}

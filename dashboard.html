@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ärztliche Übersicht — Vorab-Anamnese</title>
+<style>
+  :root {
+    --bg:#f4f6f8; --panel:#fff; --ink:#1a2733; --muted:#5c7080;
+    --line:#dce4ea; --accent:#0b5563; --flag:#c0392b; --flag-bg:#fdecea;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,"Helvetica Neue",Arial,sans-serif;
+    background:var(--bg); color:var(--ink); }
+  header { background:var(--panel); border-bottom:1px solid var(--line);
+    padding:16px 26px; display:flex; align-items:center; justify-content:space-between; }
+  header h1 { font-size:1.2rem; margin:0; font-weight:600; }
+  .live { font-size:.8rem; color:var(--muted); display:flex; align-items:center; gap:7px; }
+  .pulse { width:9px;height:9px;border-radius:50%;background:var(--accent);animation:p 1.4s infinite; }
+  @keyframes p { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+  .layout { display:grid; grid-template-columns:320px 1fr; gap:20px; max-width:1100px;
+    margin:22px auto; padding:0 20px; }
+  .list { display:flex; flex-direction:column; gap:11px; }
+  .pcard { background:var(--panel); border:1px solid var(--line); border-radius:10px;
+    padding:14px 16px; cursor:pointer; transition:border-color .15s, box-shadow .15s; }
+  .pcard:hover { border-color:var(--accent); }
+  .pcard.active { border-color:var(--accent); box-shadow:0 0 0 2px rgba(11,85,99,.15); }
+  .pcard.flag { border-left:5px solid var(--flag); background:var(--flag-bg); }
+  .pcard .top { display:flex; justify-content:space-between; align-items:center; }
+  .pid { font-weight:600; font-size:.95rem; }
+  .status { font-size:.72rem; padding:3px 9px; border-radius:20px; background:#eef2f4; color:var(--muted); }
+  .status.done { background:#e6f4f1; color:#0b7a6b; }
+  .flagtag { font-size:.74rem; color:var(--flag); font-weight:600; margin-top:6px; display:flex; align-items:center; gap:5px; }
+  .meta { font-size:.76rem; color:var(--muted); margin-top:5px; }
+
+  .detail { background:var(--panel); border:1px solid var(--line); border-radius:10px;
+    padding:24px 26px; min-height:300px; }
+  .detail h2 { font-size:.78rem; text-transform:uppercase; letter-spacing:1.4px;
+    color:var(--muted); margin:0 0 14px; }
+  .flagbox { background:var(--flag-bg); border:1px solid #f1c4bf; border-left:5px solid var(--flag);
+    border-radius:8px; padding:14px 16px; margin-bottom:18px; }
+  .flagbox .h { color:var(--flag); font-weight:700; margin-bottom:8px; display:flex; gap:7px; align-items:center; }
+  .flagbox .item { font-size:.92rem; margin-bottom:7px; line-height:1.5; }
+  .flagbox .reason { color:#7a261d; }
+  .summary { white-space:pre-wrap; line-height:1.65; font-size:.97rem;
+    border:1px solid var(--line); border-radius:8px; padding:18px; background:#fcfdfd; }
+  .empty { color:var(--muted); text-align:center; padding:80px 20px; }
+  .draftnote { font-size:.82rem; color:var(--muted); margin-top:14px; line-height:1.5; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Vorab-Anamnese · Übersicht</h1>
+  <div class="live"><span class="pulse"></span>aktualisiert automatisch</div>
+</header>
+
+<div class="layout">
+  <div class="list" id="list"></div>
+  <div class="detail" id="detail">
+    <div class="empty">Wählen Sie links eine Patientin / einen Patienten.</div>
+  </div>
+</div>
+
+<script>
+let activeId = null, cache = [];
+
+async function refresh() {
+  try {
+    const r = await fetch("/dashboard/data");
+    const d = await r.json();
+    cache = d.sessions;
+    renderList();
+    if (activeId) renderDetail(activeId);
+  } catch {}
+}
+
+function renderList() {
+  const list = document.getElementById("list");
+  if (!cache.length) { list.innerHTML = `<div class="empty" style="padding:40px 10px">Noch keine Sitzungen.</div>`; return; }
+  list.innerHTML = cache.map(s => `
+    <div class="pcard ${s.has_flags?'flag':''} ${s.id===activeId?'active':''}" onclick="select('${s.id}')">
+      <div class="top">
+        <span class="pid">Sitzung ${s.id}</span>
+        <span class="status ${s.status==='fertig'?'done':''}">${s.status}</span>
+      </div>
+      ${s.has_flags ? `<div class="flagtag">⚠ Warnzeichen — bitte zuerst</div>` : ``}
+      <div class="meta">${s.answer_count} Antworten · ${s.started.replace('T',' ')}</div>
+    </div>`).join("");
+}
+
+function select(id) { activeId = id; renderList(); renderDetail(id); }
+
+function renderDetail(id) {
+  const s = cache.find(x=>x.id===id);
+  const el = document.getElementById("detail");
+  if (!s) { el.innerHTML = `<div class="empty">Nicht gefunden.</div>`; return; }
+
+  let html = `<h2>Sitzung ${s.id}</h2>`;
+
+  if (s.has_flags) {
+    html += `<div class="flagbox"><div class="h">⚠ Warnzeichen ausgelöst</div>` +
+      s.flags.map(f=>`<div class="item"><strong>${f.question}</strong><br>
+        Antwort: ${f.answer}<br><span class="reason">→ ${f.reason}</span></div>`).join("") +
+      `</div>`;
+  }
+
+  if (s.summary) {
+    html += `<div class="summary">${s.summary}</div>
+      <p class="draftnote">Dies ist ein <strong>Entwurf</strong> aus den Patientenangaben und dient
+      als Dokumentationshilfe. Bitte ärztlich prüfen und ergänzen. Markierungen mit [PRÜFEN] beachten.</p>`;
+  } else {
+    html += `<div class="empty" style="padding:50px 10px">Interview läuft noch — Zusammenfassung folgt nach Abschluss.</div>`;
+  }
+  el.innerHTML = html;
+}
+
+refresh();
+setInterval(refresh, 4000);
+</script>
+</body>
+</html>

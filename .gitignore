@@ -1,0 +1,51 @@
+# ── Secrets — never commit ───────────────────────────────────────────────
+.env
+.env.local
+.env.*.local
+
+# Real config (copy from config.example.json and fill in values)
+config.json
+
+# ── Local TLS material (mkcert) ──────────────────────────────────────────
+certs/cert.pem
+certs/key.pem
+certs/rootCA.pem
+
+# ── Patient data + indexed corpora ───────────────────────────────────────
+sessions.db
+sessions.db-journal
+sessions.db-wal
+sessions.db-shm
+rag_db/
+
+# ── Models (large binaries — re-download on first run) ──────────────────
+tts_models/*.onnx
+tts_models/*.onnx.json
+
+# ── Python ───────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+venv/
+env/
+.venv/
+
+# ── Node (if you ever add a JS toolchain) ────────────────────────────────
+node_modules/
+dist/
+.next/
+
+# ── OS / editor ─────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# ── Logs / temp ─────────────────────────────────────────────────────────
+*.log
+/tmp/
+test

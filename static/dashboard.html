@@ -1,0 +1,2046 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ärztliche Übersicht — Vorab-Anamnese</title>
+<style>
+/* ════════════════════════════════════════════════════════════════════════════
+   NOA-INSPIRED — Ärztliche Übersicht
+   Modern medical SaaS dashboard: Figtree sans, deep teal + cream, pill chips,
+   generously rounded cards. Same design language as the patient view.
+   ════════════════════════════════════════════════════════════════════════════ */
+
+@import url('https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,300..900;1,300..900&display=swap');
+
+:root {
+  /* Surfaces */
+  --bg:           #F4F1ED;
+  --surface:      #FFFFFF;
+  --surface-2:    #F8F5F1;
+  --dark-bg:      #0B4B3F;
+
+  /* Ink & text */
+  --ink:          #1B2734;
+  --ink-2:        #242727;
+  --muted:        #667070;
+  --soft:         #888F8F;
+  --line:         #E8E1D9;
+  --line-2:       #D8DADA;
+
+  /* Brand */
+  --accent:       #0A9E8D;
+  --teal:         #0A9E8D;
+  --teal-deep:    #0B4B3F;
+  --teal-dark:    #025B4C;
+  --teal-bright:  #1CC9AB;
+  --teal-mint:    #4DE7CA;
+  --teal-soft:    #DFF9F2;
+  --teal-light:   #C1F5E7;
+  --teal-tint:    #F2FCF8;
+  --accent-light: var(--teal-soft);
+
+  /* Status */
+  --flag:         #C9392D;
+  --flag-bg:      #FFF1EF;
+  --flag-border:  #FBD5D0;
+  --flag-text:    #8C271D;
+
+  /* Transcript */
+  --ai-bg:        var(--surface);
+  --pat-bg:       var(--teal-deep);
+
+  --shadow-sm:    0 1px 2px rgba(11, 75, 63, .04);
+  --shadow-md:    0 2px 14px rgba(11, 75, 63, .07), 0 1px 3px rgba(11, 75, 63, .04);
+  --shadow-lg:    0 18px 50px -18px rgba(11, 75, 63, .18), 0 4px 14px rgba(11, 75, 63, .06);
+
+  --radius:       16px;
+  --r-sm:         8px;
+  --r-md:         16px;
+  --r-lg:         24px;
+  --r-pill:       999px;
+
+  --font:         'Figtree', system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-d:       'Figtree', system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.5;
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  background: var(--bg);
+  color: var(--ink);
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.hidden { display: none !important; }
+
+/* ════════════════════════════════════════════════════════════════════════════
+   PIN OVERLAY
+   ════════════════════════════════════════════════════════════════════════════ */
+.pin-overlay {
+  position: fixed; inset: 0;
+  background: var(--bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+}
+.pin-card {
+  background: var(--surface);
+  border-radius: 32px;
+  box-shadow: var(--shadow-lg);
+  padding: 48px 44px 40px;
+  width: 100%;
+  max-width: 400px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.pin-logo {
+  width: 56px; height: 56px;
+  background: var(--teal-deep);
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 22px;
+  color: #fff;
+  flex-shrink: 0;
+}
+.pin-card h2 {
+  font-family: var(--font);
+  font-size: 1.6rem;
+  font-weight: 700;
+  letter-spacing: -.018em;
+  color: var(--ink);
+  margin-bottom: 8px;
+}
+.pin-card p {
+  font-family: var(--font);
+  font-size: .95rem;
+  color: var(--muted);
+  margin-bottom: 28px;
+  font-weight: 500;
+}
+.pin-input {
+  width: 100%;
+  padding: 13px 16px;
+  font-family: var(--font);
+  font-size: 1.15rem;
+  font-weight: 600;
+  text-align: center;
+  letter-spacing: .25em;
+  border: 1.5px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface-2);
+  color: var(--ink);
+  outline: none;
+  transition: border-color .18s, background .18s, box-shadow .18s;
+  margin-bottom: 10px;
+}
+.pin-input:focus {
+  border-color: var(--teal);
+  background: var(--surface);
+  box-shadow: 0 0 0 4px var(--teal-soft);
+}
+.pin-input.error {
+  border-color: var(--flag);
+  box-shadow: 0 0 0 4px var(--flag-bg);
+}
+.pin-input::placeholder { color: var(--soft); letter-spacing: .25em; }
+.pin-error {
+  font-family: var(--font);
+  font-size: .82rem;
+  color: var(--flag);
+  font-weight: 500;
+  min-height: 22px;
+  margin-bottom: 14px;
+}
+.pin-btn {
+  width: 100%;
+  padding: 14px;
+  font-family: var(--font);
+  font-size: .95rem;
+  font-weight: 600;
+  background: var(--teal-deep);
+  color: #fff;
+  border: 0;
+  border-radius: var(--r-pill);
+  cursor: pointer;
+  transition: background .18s, transform .12s;
+}
+.pin-btn:hover { background: var(--teal-dark); }
+.pin-btn:active { transform: translateY(1px); }
+
+/* ════════════════════════════════════════════════════════════════════════════
+   HEADER
+   ════════════════════════════════════════════════════════════════════════════ */
+header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  padding: 14px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+.header-brand { display: flex; align-items: center; gap: 12px; }
+.header-logo {
+  width: 36px; height: 36px;
+  background: var(--teal-deep);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  flex-shrink: 0;
+}
+header h1 {
+  font-family: var(--font);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: -.008em;
+  color: var(--ink);
+}
+header h1 em {
+  font-style: normal;
+  color: var(--muted);
+  font-weight: 500;
+  margin-left: 2px;
+}
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.live {
+  font-family: var(--font);
+  font-size: .85rem;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+}
+.pulse {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--teal-bright);
+  animation: pulse 1.8s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%,100% { opacity: 1; transform: scale(1); }
+  50%     { opacity: .35; transform: scale(.85); }
+}
+.unread-badge {
+  font-family: var(--font);
+  font-size: .75rem;
+  font-weight: 700;
+  background: var(--teal);
+  color: #fff;
+  border-radius: var(--r-pill);
+  padding: 4px 12px;
+  letter-spacing: -.005em;
+}
+
+.voice-test-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  border-radius: var(--r-pill);
+  border: 1.5px solid var(--line);
+  background: var(--surface);
+  color: var(--ink-2);
+  font-family: var(--font);
+  font-size: .82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color .18s, color .18s, background .18s;
+  letter-spacing: -.005em;
+}
+.voice-test-btn:hover:not(:disabled) {
+  border-color: var(--teal-deep);
+  color: var(--teal-deep);
+}
+.voice-test-btn.playing {
+  background: var(--teal-soft);
+  border-color: var(--teal);
+  color: var(--teal-deep);
+}
+.voice-test-btn.playing svg {
+  animation: voicePulse 1.2s ease-in-out infinite;
+}
+.voice-test-btn:disabled {
+  opacity: .5;
+  cursor: wait;
+}
+@keyframes voicePulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%      { opacity: .5; transform: scale(.85); }
+}
+
+/* ════════════════════════════════════════════════════════════════════════════
+   LAYOUT
+   ════════════════════════════════════════════════════════════════════════════ */
+.layout {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  flex: 1;
+  overflow: hidden;
+}
+
+/* ── Sidebar ─────────────────────────────────────────────────────────────── */
+.sidebar {
+  border-right: 1px solid var(--line);
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.search-box { padding: 16px 18px 8px; }
+.search-input {
+  width: 100%;
+  padding: 11px 16px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--r-pill);
+  font-family: var(--font);
+  font-size: .9rem;
+  font-weight: 500;
+  outline: none;
+  background: var(--surface);
+  color: var(--ink);
+  transition: border-color .18s, box-shadow .18s;
+}
+.search-input::placeholder { color: var(--soft); font-weight: 400; }
+.search-input:focus {
+  border-color: var(--teal);
+  box-shadow: 0 0 0 4px var(--teal-soft);
+}
+
+.filter-tabs {
+  display: flex;
+  gap: 6px;
+  padding: 10px 18px 14px;
+  border-bottom: 1px solid var(--line);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.filter-tabs::-webkit-scrollbar { display: none; }
+.filter-btn {
+  padding: 6px 14px;
+  border-radius: var(--r-pill);
+  font-family: var(--font);
+  font-size: .8rem;
+  font-weight: 600;
+  cursor: pointer;
+  background: transparent;
+  border: 1.5px solid transparent;
+  color: var(--muted);
+  white-space: nowrap;
+  transition: background .15s, color .15s, border-color .15s;
+}
+.filter-btn:hover { background: var(--surface); color: var(--ink); }
+.filter-btn.active {
+  background: var(--teal-deep);
+  color: #fff;
+  border-color: var(--teal-deep);
+}
+
+.list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.list::-webkit-scrollbar { width: 4px; }
+.list::-webkit-scrollbar-thumb { background: var(--line-2); border-radius: 4px; }
+
+/* ── Patient cards ───────────────────────────────────────────────────────── */
+.pcard {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  padding: 14px 16px;
+  cursor: pointer;
+  transition: border-color .18s, box-shadow .18s, transform .12s;
+  position: relative;
+  box-shadow: var(--shadow-sm);
+}
+.pcard:hover {
+  border-color: var(--teal-light);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-1px);
+}
+.pcard.active {
+  border-color: var(--teal);
+  box-shadow: 0 0 0 3px var(--teal-soft);
+}
+.pcard.flag {
+  border-color: var(--flag-border);
+  background: var(--flag-bg);
+}
+.pcard.flag.active {
+  box-shadow: 0 0 0 3px var(--flag-bg);
+  border-color: var(--flag);
+}
+.pcard .top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+.pname {
+  font-family: var(--font);
+  font-weight: 700;
+  font-size: .95rem;
+  color: var(--ink);
+  letter-spacing: -.008em;
+  line-height: 1.25;
+}
+.page {
+  font-family: var(--font);
+  font-size: .8rem;
+  color: var(--muted);
+  font-weight: 500;
+  margin-top: 2px;
+}
+.badge {
+  font-family: var(--font);
+  font-size: .68rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  color: var(--muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+  letter-spacing: -.005em;
+}
+.badge.done {
+  background: var(--surface-2);
+  color: var(--muted);
+}
+.badge.running {
+  background: var(--teal-soft);
+  color: var(--teal-deep);
+}
+.badge.new-dot {
+  background: var(--teal);
+  color: #fff;
+}
+.flagtag {
+  font-family: var(--font);
+  font-size: .8rem;
+  color: var(--flag-text);
+  font-weight: 600;
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.pcard .meta {
+  font-family: var(--font);
+  font-size: .76rem;
+  color: var(--muted);
+  margin-top: 8px;
+  font-weight: 500;
+}
+
+.card-del {
+  position: absolute;
+  top: 10px; right: 10px;
+  width: 26px; height: 26px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  border-radius: 8px;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  transition: background .15s, color .15s;
+  padding: 0;
+}
+.pcard:hover .card-del { display: flex; }
+.card-del:hover { background: var(--flag-bg); color: var(--flag); }
+
+/* ════════════════════════════════════════════════════════════════════════════
+   DETAIL PANEL
+   ════════════════════════════════════════════════════════════════════════════ */
+.detail {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--bg);
+}
+.detail-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 32px 36px 36px;
+}
+.detail-content::-webkit-scrollbar { width: 5px; }
+.detail-content::-webkit-scrollbar-thumb { background: var(--line-2); border-radius: 5px; }
+
+.patient-header {
+  margin-bottom: 24px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+.patient-header h2 {
+  font-family: var(--font);
+  font-size: 1.85rem;
+  font-weight: 700;
+  letter-spacing: -.022em;
+  color: var(--ink);
+  line-height: 1.1;
+}
+.patient-header .meta {
+  font-family: var(--font);
+  font-size: .88rem;
+  color: var(--muted);
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  font-weight: 500;
+}
+.patient-header .meta span { display: flex; align-items: center; gap: 6px; }
+.patient-header .meta strong { font-weight: 700; color: var(--ink-2); }
+.mi { width: 14px; height: 14px; flex-shrink: 0; opacity: .5; }
+
+.actions {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.btn-action {
+  padding: 9px 16px;
+  border-radius: var(--r-pill);
+  font-family: var(--font);
+  font-size: .85rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  transition: background .18s, color .18s, border-color .18s, transform .12s;
+  border: 1.5px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  letter-spacing: -.005em;
+}
+.btn-action:hover:not(:disabled) {
+  border-color: var(--teal-deep);
+  color: var(--teal-deep);
+}
+.btn-action:disabled { opacity: .4; cursor: not-allowed; }
+.btn-action.btn-primary {
+  background: var(--teal-deep);
+  color: #fff;
+  border-color: var(--teal-deep);
+}
+.btn-action.btn-primary:hover:not(:disabled) {
+  background: var(--teal-dark);
+  border-color: var(--teal-dark);
+  color: #fff;
+}
+.btn-action.btn-danger {
+  color: var(--flag);
+  border-color: var(--flag-border);
+  background: var(--flag-bg);
+}
+.btn-action.btn-danger:hover:not(:disabled) {
+  background: var(--flag);
+  color: #fff;
+  border-color: var(--flag);
+}
+.btn-action.reviewed {
+  color: var(--teal-deep);
+  border-color: var(--teal-light);
+  background: var(--teal-soft);
+  cursor: default;
+}
+
+/* ── Tabs ────────────────────────────────────────────────────────────────── */
+.tabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 24px;
+}
+.tab {
+  padding: 10px 18px;
+  font-family: var(--font);
+  font-size: .85rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  border-bottom: 2.5px solid transparent;
+  margin-bottom: -1px;
+  transition: color .15s, border-color .15s;
+}
+.tab:hover { color: var(--ink); }
+.tab.active {
+  color: var(--teal-deep);
+  border-bottom-color: var(--teal-deep);
+}
+
+/* ── Flagbox (red flag warnings) ─────────────────────────────────────────── */
+.flagbox {
+  background: var(--flag-bg);
+  border: 1.5px solid var(--flag-border);
+  border-radius: var(--r-md);
+  padding: 18px 22px;
+  margin-bottom: 22px;
+  box-shadow: var(--shadow-sm);
+}
+.flagbox .fh {
+  font-family: var(--font);
+  color: var(--flag-text);
+  font-weight: 700;
+  font-size: .95rem;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.flagbox .fi {
+  font-family: var(--font);
+  font-size: .92rem;
+  margin-bottom: 10px;
+  line-height: 1.55;
+  color: var(--ink);
+  font-weight: 500;
+}
+.flagbox .fi:last-child { margin-bottom: 0; }
+.flagbox .fr {
+  font-family: var(--font);
+  color: var(--flag-text);
+  font-weight: 600;
+  background: rgba(201, 57, 45, .08);
+  padding: 3px 10px;
+  border-radius: var(--r-pill);
+  display: inline-block;
+  margin-top: 4px;
+  font-size: .82rem;
+}
+
+/* ── Summary cards ───────────────────────────────────────────────────────── */
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 14px;
+  margin-bottom: 16px;
+}
+.summary-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  padding: 20px 22px;
+  transition: border-color .2s, box-shadow .2s;
+  box-shadow: var(--shadow-sm);
+}
+.summary-card:hover {
+  border-color: var(--teal-light);
+  box-shadow: var(--shadow-md);
+}
+.summary-card .card-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.card-accent {
+  width: 6px; height: 6px;
+  background: var(--teal);
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.summary-card h3 {
+  font-family: var(--font);
+  font-size: .9rem;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: -.005em;
+}
+.summary-card .card-body {
+  font-family: var(--font);
+  font-size: .9rem;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+.summary-card .card-body p { margin-bottom: 6px; }
+.summary-card .card-body p:last-child { margin-bottom: 0; }
+.summary-card .card-body ul,
+.summary-card .card-body ol { padding-left: 18px; margin-top: 4px; }
+.summary-card .card-body li { margin-bottom: 4px; }
+
+.draftnote {
+  font-family: var(--font);
+  font-size: .82rem;
+  color: var(--muted);
+  margin-top: 22px;
+  line-height: 1.55;
+  background: var(--teal-tint);
+  padding: 14px 18px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--teal-light);
+  font-weight: 500;
+}
+
+/* ── Transcript ──────────────────────────────────────────────────────────── */
+.transcript {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 2px;
+  max-width: 760px;
+}
+.msg { display: flex; flex-direction: column; }
+.msg.ai   { align-items: flex-start; }
+.msg.user { align-items: flex-end; }
+.msg-role {
+  font-family: var(--font);
+  font-size: .68rem;
+  color: var(--muted);
+  margin-bottom: 4px;
+  padding: 0 6px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+}
+.msg-bubble {
+  max-width: 76%;
+  padding: 13px 18px;
+  border-radius: var(--r-lg);
+  font-family: var(--font);
+  font-size: .92rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.msg.ai .msg-bubble {
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-bottom-left-radius: 6px;
+  box-shadow: var(--shadow-sm);
+}
+.msg.user .msg-bubble {
+  background: var(--teal-deep);
+  color: #fff;
+  border-bottom-right-radius: 6px;
+  font-weight: 500;
+}
+
+.section-label {
+  font-family: var(--font);
+  font-size: .72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  color: var(--teal-deep);
+  margin-bottom: 16px;
+}
+
+/* ── Empty state ─────────────────────────────────────────────────────────── */
+.empty {
+  font-family: var(--font);
+  color: var(--muted);
+  text-align: center;
+  padding: 100px 20px;
+  font-size: .98rem;
+  font-weight: 500;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  line-height: 1.5;
+}
+.empty svg { opacity: .3; color: var(--teal-deep); }
+
+/* ── Export button ───────────────────────────────────────────────────────── */
+.btn-export {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 18px;
+  border-radius: var(--r-pill);
+  font-family: var(--font);
+  font-size: .85rem;
+  font-weight: 700;
+  border: 0;
+  cursor: pointer;
+  background: var(--teal);
+  color: #fff;
+  transition: background .2s;
+}
+.btn-export:hover { background: var(--teal-dark); }
+
+/* ════════════════════════════════════════════════════════════════════════════
+   AUDIT LOG
+   ════════════════════════════════════════════════════════════════════════════ */
+.audit-panel { display: flex; flex-direction: column; gap: 0; max-width: 720px; }
+.audit-intro {
+  font-family: var(--font);
+  font-size: .85rem;
+  color: var(--muted);
+  padding: 0 0 18px;
+  line-height: 1.55;
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  font-weight: 500;
+}
+.audit-entry {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--font);
+  font-size: .9rem;
+}
+.audit-entry:last-child { border-bottom: 0; }
+.audit-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  align-self: center;
+}
+.audit-action {
+  font-weight: 600;
+  color: var(--ink-2);
+  flex: 0 0 auto;
+}
+.audit-ts {
+  font-family: var(--font);
+  color: var(--muted);
+  font-size: .82rem;
+  margin-left: auto;
+  white-space: nowrap;
+}
+.audit-empty {
+  font-family: var(--font);
+  color: var(--muted);
+  font-size: .88rem;
+  padding: 22px 0;
+  font-style: italic;
+  font-weight: 500;
+}
+
+/* ════════════════════════════════════════════════════════════════════════════
+   DICTATE PANEL
+   ════════════════════════════════════════════════════════════════════════════ */
+.dictate-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-width: 760px;
+}
+.dictate-section {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  padding: 20px 22px;
+  box-shadow: var(--shadow-sm);
+}
+.dictate-section h4 {
+  font-family: var(--font);
+  font-size: .78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--teal-deep);
+  margin-bottom: 14px;
+}
+.dictate-rec-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.btn-rec {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 11px 22px;
+  border-radius: var(--r-pill);
+  font-family: var(--font);
+  font-size: .9rem;
+  font-weight: 600;
+  border: 0;
+  cursor: pointer;
+  transition: background .18s, box-shadow .18s;
+}
+.btn-rec.idle {
+  background: var(--teal-deep);
+  color: #fff;
+}
+.btn-rec.idle:hover { background: var(--teal-dark); }
+.btn-rec.recording {
+  background: var(--flag);
+  color: #fff;
+  animation: pulse-btn 1.4s ease-in-out infinite;
+}
+@keyframes pulse-btn {
+  0%,100% { box-shadow: 0 0 0 0 rgba(201, 57, 45, .35); }
+  50%     { box-shadow: 0 0 0 10px rgba(201, 57, 45, 0); }
+}
+.rec-timer {
+  font-family: var(--font);
+  font-size: .95rem;
+  font-weight: 700;
+  color: var(--flag);
+  font-variant-numeric: tabular-nums;
+  min-width: 40px;
+}
+.transcribing-label {
+  font-family: var(--font);
+  font-size: .85rem;
+  color: var(--muted);
+  font-style: italic;
+  font-weight: 500;
+}
+.dictate-textarea {
+  width: 100%;
+  min-height: 120px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--r-md);
+  padding: 14px 16px;
+  font-family: var(--font);
+  font-size: .92rem;
+  line-height: 1.6;
+  color: var(--ink);
+  resize: vertical;
+  outline: none;
+  transition: border-color .2s, box-shadow .2s;
+  background: var(--surface-2);
+}
+.dictate-textarea:focus {
+  border-color: var(--teal);
+  background: var(--surface);
+  box-shadow: 0 0 0 4px var(--teal-soft);
+}
+.dictate-textarea::placeholder { color: var(--soft); font-weight: 400; }
+.dictate-format-row {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.fmt-btn {
+  flex: 1;
+  padding: 10px 16px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--r-pill);
+  font-family: var(--font);
+  font-size: .85rem;
+  font-weight: 600;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: border-color .18s, color .18s, background .18s;
+}
+.fmt-btn:hover { color: var(--ink); border-color: var(--line-2); }
+.fmt-btn.active {
+  border-color: var(--teal-deep);
+  color: var(--teal-deep);
+  background: var(--teal-soft);
+}
+.btn-generate {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 12px 24px;
+  background: var(--teal-deep);
+  color: #fff;
+  border: 0;
+  border-radius: var(--r-pill);
+  font-family: var(--font);
+  font-size: .9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .2s, transform .12s;
+}
+.btn-generate:hover:not(:disabled) { background: var(--teal-dark); }
+.btn-generate:active:not(:disabled) { transform: translateY(1px); }
+.btn-generate:disabled {
+  background: var(--line-2);
+  color: var(--soft);
+  cursor: not-allowed;
+}
+.dictate-result {
+  background: var(--surface-2);
+  border-radius: var(--r-md);
+  padding: 16px 20px;
+  font-family: var(--font);
+  font-size: .92rem;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  color: var(--ink-2);
+  min-height: 80px;
+  border: 1px solid var(--line);
+}
+.dictate-result-actions {
+  display: flex;
+  gap: 9px;
+  margin-top: 12px;
+}
+.dictate-spinner {
+  display: inline-block;
+  width: 13px; height: 13px;
+  border: 2px solid rgba(255,255,255,.35);
+  border-top-color: white;
+  border-radius: 50%;
+  animation: spin .8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ════════════════════════════════════════════════════════════════════════════
+   PRINT
+   ════════════════════════════════════════════════════════════════════════════ */
+@media print {
+  body { background: #fff; color: #000; height: auto; overflow: visible; font-family: 'Figtree', system-ui, sans-serif; }
+  header, .sidebar, .tabs, .actions, .draftnote, .live, .pin-overlay { display: none !important; }
+  .layout { display: block; }
+  .detail { display: block; min-height: 0; background: #fff; }
+  .detail-content { padding: 0; overflow: visible; }
+  .patient-header { border-bottom: 2px solid #000; padding-bottom: 12px; }
+  .summary-grid { display: block; }
+  .summary-card {
+    break-inside: avoid;
+    border: 1px solid #000;
+    border-radius: 8px;
+    margin-bottom: 14px;
+    padding: 14px;
+    page-break-inside: avoid;
+  }
+  .summary-card .card-header { border-bottom: 1px solid #000; padding-bottom: 8px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ── PIN Overlay ─────────────────────────────────────────────────────── -->
+<div id="pin-overlay" class="pin-overlay">
+  <div class="pin-card">
+    <div class="pin-logo">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round">
+        <line x1="12" y1="5" x2="12" y2="19"/>
+        <line x1="5"  y1="12" x2="19" y2="12"/>
+      </svg>
+    </div>
+    <h2>Ärztliche Übersicht</h2>
+    <p>Bitte PIN eingeben, um fortzufahren.</p>
+    <input type="password" class="pin-input" id="pinInput"
+           placeholder="••••" maxlength="12" autocomplete="off"
+           oninput="clearPinError()"
+           onkeydown="if(event.key==='Enter') submitPin()" />
+    <p class="pin-error" id="pinError"></p>
+    <button class="pin-btn" onclick="submitPin()">Anmelden</button>
+  </div>
+</div>
+
+<!-- ── Header ─────────────────────────────────────────────────────────── -->
+<header>
+  <div class="header-brand">
+    <div class="header-logo">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.8" stroke-linecap="round">
+        <line x1="12" y1="5" x2="12" y2="19"/>
+        <line x1="5"  y1="12" x2="19" y2="12"/>
+      </svg>
+    </div>
+    <h1 id="headerTitle">Vorab-Anamnese <em>· Ärztliche Übersicht</em></h1>
+  </div>
+  <div class="header-right">
+    <span class="unread-badge hidden" id="unreadBadge"></span>
+    <button class="voice-test-btn" id="voiceTestBtn" onclick="testVoice()" title="Aktuelle KI-Stimme testen">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+      <span id="voiceTestLabel">Stimme testen</span>
+    </button>
+    <div class="live"><span class="pulse"></span>aktualisiert automatisch</div>
+  </div>
+</header>
+
+<div class="layout">
+
+  <div class="sidebar">
+    <div class="search-box">
+      <input type="text" class="search-input" id="searchInput"
+             placeholder="Patient suchen…" oninput="onSearchInput()" />
+    </div>
+    <div class="filter-tabs">
+      <button class="filter-btn active" id="filter-all"    onclick="setFilter('all')">Alle</button>
+      <button class="filter-btn"        id="filter-flag"   onclick="setFilter('flag')">Warnung</button>
+      <button class="filter-btn"        id="filter-neu"    onclick="setFilter('neu')">Neu</button>
+      <button class="filter-btn"        id="filter-läuft"  onclick="setFilter('läuft')">Aktiv</button>
+      <button class="filter-btn"        id="filter-fertig" onclick="setFilter('fertig')">Fertig</button>
+    </div>
+    <div class="list" id="list"></div>
+  </div>
+
+  <div class="detail" id="detail">
+    <div class="empty">
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M16 4h2a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h2"/>
+        <rect x="8" y="2" width="8" height="4" rx="1" ry="1"/>
+        <line x1="8" y1="13" x2="16" y2="13"/>
+        <line x1="8" y1="17" x2="12" y2="17"/>
+      </svg>
+      Wählen Sie links eine Patientin / einen Patienten aus.
+    </div>
+  </div>
+
+</div>
+
+<script>
+"use strict";
+
+/* ── SVG icon strings ───────────────────────────────────────────────────── */
+const SVG_WARN = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`;
+const SVG_USER  = `<svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`;
+const SVG_CLOCK = `<svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`;
+const SVG_MSG   = `<svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>`;
+const SVG_COPY  = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>`;
+const SVG_PRINT = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>`;
+const SVG_CHECK = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>`;
+const SVG_TRASH = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2"/></svg>`;
+const SVG_GLASS = `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M5 22h14"/><path d="M5 2h14"/><path d="M17 22v-4.172a2 2 0 00-.586-1.414L12 12l-4.414 4.414A2 2 0 007 17.828V22"/><path d="M7 2v4.172a2 2 0 00.586 1.414L12 12l4.414-4.414A2 2 0 0017 6.172V2"/></svg>`;
+const SVG_CLIP  = `<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="12" y2="17"/></svg>`;
+const SVG_TRASH_CARD = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2"/></svg>`;
+const SVG_MIC        = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>`;
+const SVG_SPARK      = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`;
+const SVG_SHIELD     = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`;
+const SVG_EXPORT     = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`;
+
+/* ── Audit-Log Aktionsbezeichnungen ─────────────────────────────────────── */
+const AUDIT_LABELS = {
+  "session_started":          { label: "Sitzung gestartet",         color: "#0B4F5E" },
+  "session_finished":         { label: "Anamnese abgeschlossen",     color: "#059669" },
+  "session_viewed":           { label: "Geöffnet (Dashboard)",       color: "#6E6E73" },
+  "session_reviewed":         { label: "Als gelesen markiert",       color: "#0B4F5E" },
+  "session_exported_deleted": { label: "Exportiert & gelöscht",      color: "#D97706" },
+  "session_deleted":          { label: "Gelöscht",                   color: "#C0392B" },
+};
+
+/* ── State ──────────────────────────────────────────────────────────────── */
+let activeId     = null;
+let cache        = [];
+let activeTab    = "summary";
+let searchQuery  = "";
+let statusFilter = "all";
+let dashRunning  = false;
+let gdtEnabled   = false;
+let emailEnabled = false;
+let dictResultText = "";  // last KI-Diktat output, kept around for GDT export
+
+/* Diktat-State */
+let dictMediaRecorder  = null;
+let dictAudioChunks    = [];
+let dictRecording      = false;
+let dictTimerInterval  = null;
+let dictElapsedSeconds = 0;
+let dictFormat         = "soap";
+
+/* ── PIN Auth ───────────────────────────────────────────────────────────── */
+function clearPinError() {
+  document.getElementById("pinError").textContent = "";
+  document.getElementById("pinInput").classList.remove("error");
+}
+
+async function submitPin() {
+  const pin = document.getElementById("pinInput").value.trim();
+  if (!pin) return;
+  try {
+    const r = await fetch("/auth", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ pin }),
+    });
+    if (r.ok) {
+      sessionStorage.setItem("dash_auth", "1");
+      document.getElementById("pin-overlay").style.display = "none";
+      startDashboard();
+    } else {
+      document.getElementById("pinError").textContent = "Falscher PIN — bitte erneut versuchen.";
+      document.getElementById("pinInput").classList.add("error");
+      document.getElementById("pinInput").value = "";
+      document.getElementById("pinInput").focus();
+    }
+  } catch {
+    document.getElementById("pinError").textContent = "Verbindungsfehler.";
+  }
+}
+
+function startDashboard() {
+  if (dashRunning) return;
+  dashRunning = true;
+  loadConfig();
+  refresh();
+  setInterval(refresh, 4000);
+}
+
+/* ── Config ─────────────────────────────────────────────────────────────── */
+async function loadConfig() {
+  try {
+    const r = await fetch("/config");
+    if (!r.ok) return;
+    const c = await r.json();
+    if (c.practice_name) {
+      document.getElementById("headerTitle").innerHTML =
+        `${escHtml(c.practice_name)} <em>· Ärztliche Übersicht</em>`;
+      document.title = `${c.practice_name} — Ärztliche Übersicht`;
+    }
+    gdtEnabled   = !!c.gdt_enabled;
+    emailEnabled = !!c.email_enabled;
+  } catch (_) {}
+}
+
+/* ── Data polling ───────────────────────────────────────────────────────── */
+async function refresh() {
+  try {
+    const r = await fetch("/dashboard/data");
+    const d = await r.json();
+    cache = d.sessions;
+    const unread = d.unreviewed || 0;
+    const badge = document.getElementById("unreadBadge");
+    if (unread > 0) {
+      badge.textContent = `${unread} neu`;
+      badge.classList.remove("hidden");
+    } else {
+      badge.classList.add("hidden");
+    }
+    renderList();
+    // Detail-Panel NICHT neu rendern wenn:
+    //   - Diktat gerade aufnimmt (Recording-UI würde zerstört)
+    //   - Diktat-Tab aktiv ist (würde Textarea-Inhalt + KI-Notiz löschen)
+    if (activeId && !dictRecording && activeTab !== "dictate") {
+      renderDetail(activeId);
+    }
+  } catch (_) {}
+}
+
+/* ── Filters ────────────────────────────────────────────────────────────── */
+function onSearchInput() {
+  searchQuery = document.getElementById("searchInput").value.trim();
+  renderList();
+}
+
+function setFilter(filter) {
+  statusFilter = filter;
+  document.querySelectorAll(".filter-btn").forEach(btn => {
+    btn.classList.toggle("active", btn.id === `filter-${filter}`);
+  });
+  renderList();
+}
+
+/* ── Helpers ────────────────────────────────────────────────────────────── */
+function formatDate(isoStr) {
+  if (!isoStr) return "";
+  try {
+    const d = new Date(isoStr);
+    return `${String(d.getDate()).padStart(2,'0')}.${String(d.getMonth()+1).padStart(2,'0')}. um ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')} Uhr`;
+  } catch (_) { return isoStr.replace('T',' '); }
+}
+
+function esc(s) {
+  if (!s) return "";
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/\n/g,"<br>");
+}
+function escHtml(s) {
+  if (!s) return "";
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+
+/* ── Sidebar list ───────────────────────────────────────────────────────── */
+function renderList() {
+  const el = document.getElementById("list");
+
+  const filtered = cache.filter(s => {
+    const matchSearch =
+      s.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      s.id.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchStatus =
+      statusFilter === "all"    ||
+      (statusFilter === "flag"   && s.has_flags) ||
+      (statusFilter === "neu"    && s.status === "fertig" && !s.reviewed) ||
+      (statusFilter === "läuft" && s.status === "läuft") ||
+      (statusFilter === "fertig" && s.status === "fertig");
+    return matchSearch && matchStatus;
+  });
+
+  if (!filtered.length) {
+    el.innerHTML = `<div class="empty" style="padding:40px 10px;font-size:.85rem;">Keine passenden Sitzungen.</div>`;
+    return;
+  }
+
+  el.innerHTML = filtered.map(s => {
+    const isNew      = s.status === "fertig" && !s.reviewed;
+    const statusText  = s.status === "fertig" ? (isNew ? "Neu" : "Beendet") : "Laufend";
+    const statusClass = s.status === "fertig" ? (isNew ? "new-dot" : "done") : "running";
+    return `
+      <div class="pcard ${s.has_flags ? 'flag' : ''} ${s.id === activeId ? 'active' : ''}"
+           onclick="select('${s.id}')">
+        <button class="card-del" onclick="deleteSessionCard('${s.id}', event)" title="Sitzung löschen">
+          ${SVG_TRASH_CARD}
+        </button>
+        <div class="top">
+          <div>
+            <div class="pname">${escHtml(s.name)}</div>
+            <div class="page">${s.age} Jahre</div>
+          </div>
+          <span class="badge ${statusClass}">${statusText}</span>
+        </div>
+        ${s.has_flags ? `<div class="flagtag">${SVG_WARN} Warnzeichen — Bitte prüfen</div>` : ''}
+        <div class="meta">${s.message_count} Antworten · ${formatDate(s.started)}</div>
+      </div>`;
+  }).join("");
+}
+
+function select(id) {
+  if (id !== activeId) dictResultText = "";  // stale dictate result from prev patient
+  activeId = id;
+  renderList();
+  renderDetail(id);
+  // DSGVO-Audit: Zugriff protokollieren
+  fetch(`/session/${id}/open`, { method: "POST" }).catch(() => {});
+}
+
+/* ── Summary parser ─────────────────────────────────────────────────────── */
+function parseSummaryToHTML(text) {
+  if (!text) return "";
+  const sections = text.split(/\*\*([^*]+)\*\*/g);
+  if (sections.length <= 1) {
+    return `<div class="summary-card"><div class="card-body"><p>${esc(text)}</p></div></div>`;
+  }
+  let html = '<div class="summary-grid">';
+  for (let i = 1; i < sections.length; i += 2) {
+    const headerName = sections[i].replace(/[:|]/g, '').trim();
+    let content = sections[i+1] ? sections[i+1].trim() : "";
+    content = content.replace(/^[:\-\s\n\r]+/, '').trim();
+    const formattedContent = content.split('\n').map(line => {
+      const trimmed = line.trim();
+      if (trimmed.startsWith('*') || trimmed.startsWith('-'))
+        return `<li>${escHtml(trimmed.substring(1).trim())}</li>`;
+      return trimmed ? `<p>${escHtml(trimmed)}</p>` : '';
+    }).join('');
+    const contentWrapper = formattedContent.includes('<li>')
+      ? `<ul>${formattedContent}</ul>` : formattedContent;
+    html += `
+      <div class="summary-card">
+        <div class="card-header">
+          <div class="card-accent"></div>
+          <h3>${escHtml(headerName)}</h3>
+        </div>
+        <div class="card-body">${contentWrapper}</div>
+      </div>`;
+  }
+  html += '</div>';
+  return html;
+}
+
+/* ── Actions ────────────────────────────────────────────────────────────── */
+function copyToClipboard() {
+  const s = cache.find(x => x.id === activeId);
+  if (!s?.summary) return;
+  navigator.clipboard.writeText(s.summary).then(() => {
+    const btn = document.getElementById("btn-copy");
+    const orig = btn.innerHTML;
+    btn.innerHTML = "Kopiert ✓";
+    setTimeout(() => { btn.innerHTML = orig; }, 2000);
+  }).catch(() => alert("Kopieren fehlgeschlagen."));
+}
+
+function printAnamnese() { window.print(); }
+
+async function markReviewed(id) {
+  try {
+    await fetch(`/session/${id}/reviewed`, { method: "PATCH" });
+    await refresh();
+  } catch { alert("Konnte nicht als gelesen markieren."); }
+}
+
+async function deleteSessionCard(id, e) {
+  e.stopPropagation();
+  const s = cache.find(x => x.id === id);
+  if (!confirm(`Sitzung von „${s?.name || id}" unwiderruflich löschen?\n\nDiese Aktion kann nicht rückgängig gemacht werden.`)) return;
+  try {
+    await fetch(`/session/${id}`, { method: "DELETE" });
+    if (activeId === id) {
+      activeId = null;
+      document.getElementById("detail").innerHTML = `<div class="empty">${SVG_CLIP} Wählen Sie links eine Patientin / einen Patienten aus.</div>`;
+    }
+    await refresh();
+  } catch { alert("Löschen fehlgeschlagen."); }
+}
+
+async function deleteActiveSession() {
+  if (!activeId) return;
+  const s = cache.find(x => x.id === activeId);
+  if (!confirm(`Sitzung von „${s?.name || activeId}" unwiderruflich löschen?`)) return;
+  try {
+    await fetch(`/session/${activeId}`, { method: "DELETE" });
+    activeId = null;
+    document.getElementById("detail").innerHTML = `<div class="empty">${SVG_CLIP} Wählen Sie links eine Patientin / einen Patienten aus.</div>`;
+    await refresh();
+  } catch { alert("Löschen fehlgeschlagen."); }
+}
+
+/* ── Detail panel ───────────────────────────────────────────────────────── */
+function renderDetail(id) {
+  const s  = cache.find(x => x.id === id);
+  const el = document.getElementById("detail");
+
+  if (!s) {
+    el.innerHTML = `<div class="empty">${SVG_CLIP} Wählen Sie links eine Patientin / einen Patienten aus.</div>`;
+    return;
+  }
+
+  const statusColor = s.status === 'fertig' ? 'var(--accent)' : 'var(--muted)';
+  const statusLabel = s.status === 'fertig' ? 'Beendet' : 'Laufend';
+
+  const gdtBtn = (s.status === 'fertig' && gdtEnabled)
+    ? `<button class="btn-export" onclick="exportSessionGdt('${s.id}')" title="GDT-Datei in den tomedo-Importordner schreiben">${SVG_EXPORT} An tomedo senden (GDT)</button>`
+    : '';
+
+  const emailBtn = (s.status === 'fertig' && emailEnabled)
+    ? `<button class="btn-action" onclick="emailSession('${s.id}')" title="Anamnese per E-Mail senden">${SVG_MSG} Per E-Mail senden</button>`
+    : '';
+
+  const exportBtn = s.status === 'fertig'
+    ? `<button class="btn-action" onclick="exportAndDelete('${s.id}')">${SVG_COPY} In Zwischenablage &amp; löschen</button>`
+    : `<button class="btn-action reviewed" disabled>${SVG_CHECK} ${s.reviewed ? 'Gelesen' : 'Noch laufend'}</button>`;
+
+  const headerHtml = `
+    <div class="patient-header">
+      <div>
+        <h2>${escHtml(s.name)}</h2>
+        <div class="meta">
+          <span>${SVG_USER} ${s.age} Jahre</span>
+          <span>${SVG_CLOCK} ${formatDate(s.started)}</span>
+          <span>${SVG_MSG} ${s.message_count} Antworten</span>
+          <span>Status: <strong style="color:${statusColor}">${statusLabel}</strong></span>
+        </div>
+      </div>
+      <div class="actions">
+        ${gdtBtn}
+        ${emailBtn}
+        ${exportBtn}
+        <button class="btn-action" id="btn-copy" onclick="copyToClipboard()" ${s.summary ? '' : 'disabled'}>${SVG_COPY} Kopieren</button>
+        <button class="btn-action btn-primary" onclick="printAnamnese()">${SVG_PRINT} Drucken</button>
+        <button class="btn-action btn-danger" onclick="deleteActiveSession()">${SVG_TRASH} Löschen</button>
+      </div>
+    </div>`;
+
+  const tabsHtml = `
+    <div class="tabs">
+      <button class="tab ${activeTab === 'summary'      ? 'active' : ''}" onclick="switchTab('summary')">Strukturierte Anamnese</button>
+      <button class="tab ${activeTab === 'conversation' ? 'active' : ''}" onclick="switchTab('conversation')">Gesprächsverlauf (${s.message_count})</button>
+      <button class="tab ${activeTab === 'dictate'      ? 'active' : ''}" onclick="switchTab('dictate')">Diktat</button>
+      <button class="tab ${activeTab === 'audit'        ? 'active' : ''}" onclick="switchTab('audit')">${SVG_SHIELD} Protokoll</button>
+    </div>`;
+
+  let flagHtml = "";
+  if (s.has_flags) {
+    flagHtml = `
+      <div class="flagbox">
+        <div class="fh">${SVG_WARN} Warnzeichen erkannt — Bitte klinisch prüfen</div>` +
+        s.flags.map(f => `
+          <div class="fi">
+            <strong>Ausgelöst durch Angabe:</strong> „${escHtml(f.trigger)}"<br>
+            <span class="fr">→ Verdacht: ${escHtml(f.reason)}</span>
+          </div>`).join("") +
+      `</div>`;
+  }
+
+  let contentHtml = "";
+
+  if (activeTab === "summary") {
+    if (s.summary) {
+      contentHtml = `
+        <p class="section-label">Automatisierter Bericht</p>
+        ${parseSummaryToHTML(s.summary)}
+        <p class="draftnote">Dies ist ein Entwurf zur Dokumentationshilfe. Bitte klinisch prüfen und korrigieren. Markierungen mit [PRÜFEN] beachten.</p>`;
+    } else {
+      contentHtml = `
+        <div class="empty" style="padding:80px 20px">
+          ${SVG_GLASS}
+          <p>${s.status === 'läuft'
+            ? 'Das Gespräch läuft noch. Die Zusammenfassung erscheint, sobald die Befragung abgeschlossen ist.'
+            : 'Keine strukturierte Zusammenfassung verfügbar.'}</p>
+        </div>`;
+    }
+  } else if (activeTab === "audit") {
+    contentHtml = `<div class="audit-panel" id="auditPanel"><div class="audit-empty">Lädt Protokoll …</div></div>`;
+  } else if (activeTab === "dictate") {
+    contentHtml = buildDictatePanel(s);
+  } else {
+    const msgs = (s.messages || []).filter(m => m.role !== "system");
+    if (!msgs.length) {
+      contentHtml = `<div class="empty" style="padding:60px 10px">Noch keine Nachrichten aufgezeichnet.</div>`;
+    } else {
+      contentHtml = `
+        <p class="section-label">Gesprächsprotokoll (Adaptives Interview)</p>
+        <div class="transcript" id="transcript">` +
+        msgs.map(m => {
+          const isAI     = m.role === 'assistant';
+          const nameLabel = isAI ? 'Klinik-Assistent (KI)' : s.name;
+          return `
+            <div class="msg ${isAI ? 'ai' : 'user'}">
+              <div class="msg-role">${escHtml(nameLabel)}</div>
+              <div class="msg-bubble">${esc(m.content)}</div>
+            </div>`;
+        }).join("") +
+        `</div>`;
+    }
+  }
+
+  el.innerHTML = `<div class="detail-content">${headerHtml + tabsHtml + flagHtml + contentHtml}</div>`;
+
+  if (activeTab === "conversation") {
+    const t = document.getElementById("transcript");
+    if (t) t.scrollTop = t.scrollHeight;
+  }
+  if (activeTab === "audit") {
+    loadAuditPanel(id);
+  }
+}
+
+function switchTab(tab) {
+  activeTab = tab;
+  if (activeId) renderDetail(activeId);
+}
+
+/* ── Export & Delete ────────────────────────────────────────────────────── */
+async function exportAndDelete(id) {
+  const s = cache.find(x => x.id === id);
+  if (!s) return;
+
+  if (!confirm(
+    `Sitzung von „${s.name}" exportieren und sofort löschen?\n\n` +
+    `Der strukturierte Bericht wird in die Zwischenablage kopiert.\n` +
+    `Bitte anschließend in Tomedo / PMS einfügen.\n\n` +
+    `Die Daten werden nach dem Export aus dieser App unwiderruflich gelöscht.`
+  )) return;
+
+  try {
+    const r = await fetch(`/session/${id}/export`, { method: "POST" });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    const data = await r.json();
+
+    // In Zwischenablage kopieren
+    await navigator.clipboard.writeText(data.export);
+
+    // Dashboard aktualisieren
+    if (activeId === id) {
+      activeId = null;
+      document.getElementById("detail").innerHTML = `
+        <div class="empty">
+          ${SVG_SHIELD}
+          <p style="color:var(--accent);font-weight:600">Exportiert &amp; gelöscht</p>
+          <p style="font-size:.85rem;max-width:340px;line-height:1.6">
+            Der Bericht wurde in die Zwischenablage kopiert.<br>
+            Bitte jetzt in Tomedo / PMS einfügen.<br><br>
+            Die Daten wurden aus dieser App gelöscht.
+          </p>
+        </div>`;
+    }
+    await refresh();
+
+    alert("✓ In Zwischenablage kopiert.\nBitte in Tomedo / PMS einfügen — die Daten sind aus der App gelöscht.");
+  } catch (e) {
+    alert("Fehler beim Export: " + e.message);
+  }
+}
+
+/* ── Audit-Log Panel ────────────────────────────────────────────────────── */
+async function loadAuditPanel(sessionId) {
+  const panel = document.getElementById("auditPanel");
+  if (!panel) return;
+  try {
+    const r = await fetch("/audit?limit=200");
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    const data = await r.json();
+
+    // Nur Einträge dieser Sitzung
+    const entries = data.entries.filter(e => e.session_id === sessionId);
+
+    if (!entries.length) {
+      panel.innerHTML = `
+        <div class="audit-intro">${SVG_SHIELD} DSGVO-Zugriffsprotokolle für diese Sitzung</div>
+        <div class="audit-empty">Noch keine Protokolleinträge für diese Sitzung.</div>`;
+      return;
+    }
+
+    const rows = entries.map(e => {
+      const info   = AUDIT_LABELS[e.action] || { label: e.action, color: "#6E6E73" };
+      const ts     = e.ts.replace("T", " ").substring(0, 16) + " Uhr";
+      return `
+        <div class="audit-entry">
+          <span class="audit-dot" style="background:${info.color}"></span>
+          <span class="audit-action" style="color:${info.color}">${info.label}</span>
+          ${e.note ? `<span style="color:var(--muted);font-size:.8rem">${escHtml(e.note)}</span>` : ''}
+          <span class="audit-ts">${ts}</span>
+        </div>`;
+    }).join("");
+
+    panel.innerHTML = `
+      <div class="audit-intro">${SVG_SHIELD}&nbsp; DSGVO-Zugriffsprotokoll — alle Aktionen für diese Sitzung</div>
+      ${rows}`;
+  } catch (e) {
+    if (panel) panel.innerHTML = `<div class="audit-empty">Protokoll konnte nicht geladen werden.</div>`;
+  }
+}
+
+/* ── Diktat-Panel ───────────────────────────────────────────────────────── */
+function buildDictatePanel(s) {
+  const soapActive = dictFormat === "soap" ? "active" : "";
+  const freiActive = dictFormat === "freitext" ? "active" : "";
+  return `
+    <div class="dictate-panel" id="dictatePanel">
+
+      <!-- 1. Aufnahme -->
+      <div class="dictate-section">
+        <h4>Sprachdiktat aufnehmen</h4>
+        <div class="dictate-rec-row">
+          <button class="btn-rec idle" id="btnRec"
+                  onclick="toggleDictateRecording()">
+            ${SVG_MIC}&nbsp; Aufnahme starten
+          </button>
+          <span class="rec-timer" id="recTimer" style="display:none">0:00</span>
+          <span class="transcribing-label" id="transcribingLabel" style="display:none">Transkribiere …</span>
+        </div>
+      </div>
+
+      <!-- 2. Transkript -->
+      <div class="dictate-section">
+        <h4>Transkript <span style="font-weight:400;text-transform:none;letter-spacing:0;font-size:.8rem">(bearbeitbar)</span></h4>
+        <textarea class="dictate-textarea" id="dictTranscript"
+          placeholder="Das Transkript erscheint hier automatisch nach der Aufnahme.\nSie können den Text auch direkt eingeben oder nachbearbeiten …"></textarea>
+      </div>
+
+      <!-- 3. Format & Generieren -->
+      <div class="dictate-section">
+        <h4>Format &amp; KI-Notiz</h4>
+        <div class="dictate-format-row">
+          <button class="fmt-btn ${soapActive}" id="fmt-soap"     onclick="setDictFormat('soap')">SOAP-Notiz</button>
+          <button class="fmt-btn ${freiActive}" id="fmt-freitext" onclick="setDictFormat('freitext')">Freitext-Bericht</button>
+        </div>
+        <button class="btn-generate" id="btnGenerate"
+                onclick="summarizeDictate()">
+          ${SVG_SPARK}&nbsp; KI-Notiz erstellen
+        </button>
+      </div>
+
+      <!-- 4. Ergebnis (zunächst ausgeblendet) -->
+      <div class="dictate-section" id="dictResultSection" style="display:none">
+        <h4>Ergebnis</h4>
+        <div class="dictate-result" id="dictResult"></div>
+        <div class="dictate-result-actions">
+          <span id="dictGdtSlot"></span>
+          <button class="btn-action" onclick="copyDictateResult()">${SVG_COPY}&nbsp; Kopieren</button>
+          <button class="btn-action" onclick="window.print()">${SVG_PRINT}&nbsp; Drucken</button>
+        </div>
+      </div>
+
+    </div>`;
+}
+
+function setDictFormat(fmt) {
+  dictFormat = fmt;
+  const btnSoap = document.getElementById("fmt-soap");
+  const btnFrei = document.getElementById("fmt-freitext");
+  if (btnSoap) btnSoap.classList.toggle("active", fmt === "soap");
+  if (btnFrei) btnFrei.classList.toggle("active", fmt === "freitext");
+}
+
+async function toggleDictateRecording() {
+  // ── Stop ──────────────────────────────────────────────────────────────────
+  if (dictRecording) {
+    if (dictMediaRecorder && dictMediaRecorder.state !== "inactive") {
+      dictMediaRecorder.stop();
+    }
+    return;
+  }
+
+  // ── Browser-Kompatibilität prüfen ─────────────────────────────────────────
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    _dictShowStatus("Mikrofon wird von diesem Browser nicht unterstützt. Bitte Text manuell eingeben.", "error");
+    return;
+  }
+
+  // ── Start ─────────────────────────────────────────────────────────────────
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    dictAudioChunks = [];
+
+    // Besten verfügbaren MIME-Type wählen (Safari: mp4, Chrome/Firefox: webm)
+    const mimeType = ["audio/webm;codecs=opus","audio/webm","audio/ogg","audio/mp4"]
+      .find(t => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t))
+      || "";
+    dictMediaRecorder = mimeType
+      ? new MediaRecorder(stream, { mimeType })
+      : new MediaRecorder(stream);
+
+    dictMediaRecorder.ondataavailable = e => {
+      if (e.data && e.data.size > 0) dictAudioChunks.push(e.data);
+    };
+
+    dictMediaRecorder.onstop = async () => {
+      dictRecording = false;
+      stream.getTracks().forEach(t => t.stop());
+      clearInterval(dictTimerInterval);
+
+      // UI zurücksetzen
+      const btnRec  = document.getElementById("btnRec");
+      const timerEl = document.getElementById("recTimer");
+      if (btnRec)  { btnRec.className = "btn-rec idle"; btnRec.innerHTML = `${SVG_MIC}&nbsp; Aufnahme starten`; }
+      if (timerEl) { timerEl.style.display = "none"; timerEl.textContent = "0:00"; }
+
+      if (!dictAudioChunks.length) {
+        _dictShowStatus("Keine Audiodaten aufgezeichnet.", "error");
+        return;
+      }
+
+      const usedMime = dictMediaRecorder.mimeType || mimeType || "audio/webm";
+      const blob = new Blob(dictAudioChunks, { type: usedMime });
+      await transcribeDictate(blob, usedMime);
+    };
+
+    dictMediaRecorder.start(250);
+    dictRecording = true;
+
+    // Timer
+    dictElapsedSeconds = 0;
+    const timerEl = document.getElementById("recTimer");
+    if (timerEl) timerEl.style.display = "inline";
+    dictTimerInterval = setInterval(() => {
+      dictElapsedSeconds++;
+      const m  = Math.floor(dictElapsedSeconds / 60);
+      const ss = String(dictElapsedSeconds % 60).padStart(2, "0");
+      if (timerEl) timerEl.textContent = `${m}:${ss}`;
+    }, 1000);
+
+    const btnRec = document.getElementById("btnRec");
+    if (btnRec) { btnRec.className = "btn-rec recording"; btnRec.innerHTML = `${SVG_MIC}&nbsp; Aufnahme stoppen`; }
+
+  } catch (err) {
+    // NotAllowedError = Mikrofon verweigert; NotFoundError = kein Mikrofon
+    const msg = err.name === "NotAllowedError"
+      ? "Mikrofonzugriff verweigert. Bitte in den Browser-Einstellungen erlauben und erneut versuchen."
+      : err.name === "NotFoundError"
+        ? "Kein Mikrofon gefunden. Text kann auch manuell eingegeben werden."
+        : "Mikrofon nicht verfügbar: " + (err.message || err);
+    _dictShowStatus(msg, "error");
+  }
+}
+
+function _dictShowStatus(msg, type) {
+  const label = document.getElementById("transcribingLabel");
+  if (!label) return;
+  label.textContent = msg;
+  label.style.display = "inline";
+  label.style.color = type === "error" ? "var(--flag)" : "var(--muted)";
+  if (type !== "error") setTimeout(() => { label.style.display = "none"; }, 3000);
+}
+
+async function transcribeDictate(blob, mimeType) {
+  const label = document.getElementById("transcribingLabel");
+  _dictShowStatus("Transkribiere …", "info");
+
+  try {
+    const ext  = (mimeType || "").includes("mp4") ? "dictate.mp4"
+               : (mimeType || "").includes("ogg") ? "dictate.ogg"
+               : "dictate.webm";
+    const fd   = new FormData();
+    fd.append("audio", blob, ext);
+    const r    = await fetch("/transcribe", { method: "POST", body: fd });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    const data = await r.json();
+    const txt  = (data.text || data.transcript || "").trim();
+    const ta   = document.getElementById("dictTranscript");
+    if (ta) ta.value = txt;
+    if (label) label.style.display = "none";
+    if (!txt) _dictShowStatus("Transkript leer — bitte Text manuell eingeben.", "error");
+  } catch (e) {
+    // Whisper nicht verfügbar → kein Alert, nur sanfte Meldung
+    if (label) label.style.display = "none";
+    const ta = document.getElementById("dictTranscript");
+    if (ta && !ta.value) {
+      ta.placeholder = "Automatische Transkription nicht verfügbar (Whisper-Dienst auf Port 8000 nicht erreichbar).\nBitte Text hier manuell eingeben …";
+    }
+    _dictShowStatus("Transkription nicht verfügbar — Text bitte manuell eingeben.", "error");
+  }
+}
+
+async function summarizeDictate() {
+  const ta   = document.getElementById("dictTranscript");
+  const text = ta ? ta.value.trim() : "";
+  if (!text) {
+    _dictShowStatus("Bitte zuerst aufnehmen oder Text manuell eingeben.", "error");
+    return;
+  }
+
+  // Patientendaten aus Cache lesen — kein fragiles Parameter-Passing
+  const s    = cache.find(x => x.id === activeId);
+  const name = s ? s.name : "Unbekannt";
+  const age  = s ? s.age  : 0;
+
+  const btn = document.getElementById("btnGenerate");
+  if (btn) { btn.disabled = true; btn.innerHTML = `<span class="dictate-spinner"></span>&nbsp; Erstelle Notiz …`; }
+
+  try {
+    const r = await fetch("/dictate/summarize", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text, name, age, format: dictFormat }),
+    });
+    if (!r.ok) {
+      const err = await r.json().catch(() => ({}));
+      throw new Error(err.detail || `HTTP ${r.status}`);
+    }
+    const data      = await r.json();
+    const resultEl  = document.getElementById("dictResult");
+    const sectionEl = document.getElementById("dictResultSection");
+    dictResultText = data.result || "";
+    if (resultEl)  resultEl.textContent = dictResultText || "(kein Ergebnis)";
+    if (sectionEl) {
+      sectionEl.style.display = "block";
+      // Re-render GDT button visibility now that we have a result
+      const gdtSlot = document.getElementById("dictGdtSlot");
+      if (gdtSlot) gdtSlot.innerHTML = _dictGdtButtonHtml();
+      sectionEl.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  } catch (e) {
+    _dictShowStatus("Fehler beim Erstellen der Notiz: " + e.message, "error");
+  } finally {
+    if (btn) { btn.disabled = false; btn.innerHTML = `${SVG_SPARK}&nbsp; KI-Notiz erstellen`; }
+  }
+}
+
+function _dictGdtButtonHtml() {
+  if (!gdtEnabled || !dictResultText) return "";
+  return `<button class="btn-action btn-primary" onclick="exportDictateGdt()" title="GDT-Datei in den tomedo-Importordner schreiben">${SVG_EXPORT}&nbsp; An tomedo senden (GDT)</button>`;
+}
+
+function copyDictateResult() {
+  const el = document.getElementById("dictResult");
+  if (!el) return;
+  navigator.clipboard.writeText(el.textContent).then(() => {
+    const btn = document.querySelector(".dictate-result-actions .btn-action");
+    if (!btn) return;
+    const orig = btn.innerHTML;
+    btn.innerHTML = "Kopiert ✓";
+    setTimeout(() => { btn.innerHTML = orig; }, 2000);
+  }).catch(() => alert("Kopieren fehlgeschlagen."));
+}
+
+/* ── Voice-Test (Stimme der KI testen) ──────────────────────────────────── */
+let _voiceTestAudio = null;
+
+async function testVoice() {
+  const btn   = document.getElementById("voiceTestBtn");
+  const label = document.getElementById("voiceTestLabel");
+  if (!btn) return;
+
+  // Stop a running playback if user clicks again
+  if (_voiceTestAudio && !_voiceTestAudio.ended) {
+    _voiceTestAudio.pause();
+    _voiceTestAudio.src = "";
+    _voiceTestAudio = null;
+    btn.classList.remove("playing");
+    label.textContent = "Stimme testen";
+    return;
+  }
+
+  btn.disabled = true;
+  label.textContent = "Lade …";
+
+  const sample = "Guten Tag. Ich bin Ihr Sprachassistent. So klinge ich mit der aktuell aktiven Stimme.";
+
+  try {
+    const r = await fetch("/tts", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: sample }),
+    });
+    if (!r.ok) {
+      const err = await r.text().catch(() => "");
+      throw new Error(`HTTP ${r.status}${err ? " — " + err.slice(0,80) : ""}`);
+    }
+    const blob = await r.blob();
+    const url  = URL.createObjectURL(blob);
+    _voiceTestAudio = new Audio(url);
+
+    btn.disabled = false;
+    btn.classList.add("playing");
+    label.textContent = "Spielt …";
+
+    const finish = () => {
+      btn.classList.remove("playing");
+      label.textContent = "Stimme testen";
+      URL.revokeObjectURL(url);
+      _voiceTestAudio = null;
+    };
+    _voiceTestAudio.onended = finish;
+    _voiceTestAudio.onerror = finish;
+    await _voiceTestAudio.play();
+  } catch (e) {
+    btn.disabled = false;
+    btn.classList.remove("playing");
+    label.textContent = "Stimme testen";
+    alert("Stimmen-Test fehlgeschlagen:\n\n" + e.message);
+  }
+}
+
+/* ── GDT-Export (tomedo) ────────────────────────────────────────────────── */
+async function exportSessionGdt(id) {
+  const s = cache.find(x => x.id === id);
+  if (!s) return;
+
+  if (!confirm(
+    `Anamnese von „${s.name}" als GDT-Datei in den tomedo-Importordner schreiben?\n\n` +
+    `Bitte stellen Sie sicher, dass die Kartei dieses Patienten in tomedo geöffnet ist —\n` +
+    `tomedo ordnet die importierte Datei dann automatisch der aktuell geöffneten Kartei zu.\n\n` +
+    `Die Sitzung wird nach erfolgreichem Export aus dieser App gelöscht.`
+  )) return;
+
+  try {
+    const r = await fetch(`/session/${id}/export-gdt`, { method: "POST" });
+    if (!r.ok) {
+      const err = await r.json().catch(() => ({ detail: `HTTP ${r.status}` }));
+      throw new Error(err.detail || `HTTP ${r.status}`);
+    }
+    const data = await r.json();
+
+    if (activeId === id) {
+      activeId = null;
+      document.getElementById("detail").innerHTML = `
+        <div class="empty">
+          ${SVG_SHIELD}
+          <p style="color:var(--accent);font-weight:600">An tomedo gesendet &amp; gelöscht</p>
+          <p style="font-size:.85rem;max-width:380px;line-height:1.6">
+            GDT-Datei <strong>${escHtml(data.filename)}</strong> wurde in den
+            Importordner geschrieben. Die Sitzungsdaten wurden aus dieser App gelöscht.
+          </p>
+        </div>`;
+    }
+    await refresh();
+  } catch (e) {
+    alert("GDT-Export fehlgeschlagen:\n\n" + e.message);
+  }
+}
+
+async function emailSession(id) {
+  const s = cache.find(x => x.id === id);
+  if (!s) return;
+
+  const cfg = await fetch("/config").then(r => r.json()).catch(() => ({}));
+  const toLabel = ""; // we don't expose to-address via /config; just show generic confirm
+  if (!confirm(
+    `Anamnese von „${s.name}" per E-Mail senden?\n\n` +
+    `Empfänger: wie in config.json (smtp.to_address) eingetragen.`
+  )) return;
+
+  try {
+    const r = await fetch(`/session/${id}/email`, { method: "POST" });
+    if (!r.ok) {
+      const err = await r.json().catch(() => ({ detail: `HTTP ${r.status}` }));
+      throw new Error(err.detail || `HTTP ${r.status}`);
+    }
+    const data = await r.json();
+    alert(`✓ E-Mail an ${data.to} gesendet.`);
+  } catch (e) {
+    alert("E-Mail-Versand fehlgeschlagen:\n\n" + e.message);
+  }
+}
+
+async function exportDictateGdt() {
+  const s = cache.find(x => x.id === activeId);
+  if (!s) { alert("Kein aktiver Patient ausgewählt."); return; }
+  if (!dictResultText) { alert("Noch keine KI-Notiz erstellt."); return; }
+
+  try {
+    const r = await fetch("/dictate/export-gdt", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        summary: dictResultText,
+        name:    s.name,
+        age:     s.age,
+      }),
+    });
+    if (!r.ok) {
+      const err = await r.json().catch(() => ({ detail: `HTTP ${r.status}` }));
+      throw new Error(err.detail || `HTTP ${r.status}`);
+    }
+    const data = await r.json();
+
+    // Brief inline confirmation on the button itself
+    const slot = document.getElementById("dictGdtSlot");
+    if (slot) {
+      slot.innerHTML = `<span style="color:var(--accent);font-weight:600;font-size:.85rem;padding:9px 16px;display:inline-flex;align-items:center;gap:6px">${SVG_CHECK}&nbsp;Gesendet: ${escHtml(data.filename)}</span>`;
+      setTimeout(() => {
+        const s2 = document.getElementById("dictGdtSlot");
+        if (s2) s2.innerHTML = _dictGdtButtonHtml();
+      }, 3500);
+    }
+  } catch (e) {
+    alert("GDT-Export fehlgeschlagen:\n\n" + e.message);
+  }
+}
+
+/* ── Init ───────────────────────────────────────────────────────────────── */
+if (sessionStorage.getItem("dash_auth") === "1") {
+  document.getElementById("pin-overlay").style.display = "none";
+  startDashboard();
+} else {
+  setTimeout(() => document.getElementById("pinInput").focus(), 150);
+}
+</script>
+
+<footer style="
+  flex-shrink: 0;
+  padding: 7px 16px;
+  background: var(--bg);
+  border-top: 1px solid var(--line);
+  display: flex; justify-content: center; gap: 18px;
+  font-family: var(--font); font-size: .74rem; font-weight: 500;
+  color: var(--muted);
+">
+  <a href="/impressum" target="_blank" rel="noopener"
+     style="color: var(--muted); text-decoration: none;"
+     onmouseover="this.style.color='var(--teal-deep)'"
+     onmouseout="this.style.color='var(--muted)'">Impressum</a>
+  <span>·</span>
+  <a href="/datenschutz" target="_blank" rel="noopener"
+     style="color: var(--muted); text-decoration: none;"
+     onmouseover="this.style.color='var(--teal-deep)'"
+     onmouseout="this.style.color='var(--muted)'">Datenschutz</a>
+</footer>
+</body>
+</html>
