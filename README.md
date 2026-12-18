@@ -1,9 +1,10 @@
 # Praxis-AI-Suite
 
-> Local-first, DSGVO-compliant AI suite for German medical practices.
-> **Two independent FastAPI apps** sharing one stack: a waiting-room voice
-> intake on a tablet, and a public-website chatbot. All AI runs locally on
-> Ollama — no patient data ever leaves the practice.
+> Local-first AI application prototype for medical-practice workflows.
+> Two FastAPI applications: a voice intake interface and a website chatbot.
+> Ollama, faster-whisper and ChromaDB support local inference and retrieval; optional external services require separate review.
+
+**Project focus:** retrieval-augmented generation, voice interfaces and structured workflow integration.
 
 ---
 
@@ -75,7 +76,7 @@ when needed.
    after 30 min, configurable)
 - ✅ **Embeddable as widget** — see [`docs/embed.md`](#deployment-into-a-practice-website)
 
-### Cross-cutting compliance
+### Privacy-related features
 - ✅ `/datenschutz` — Art. 13 DSGVO Datenschutzerklärung rendered from
    `dsgvo` config block (no hardcoded legal text)
 - ✅ `/impressum` — §5 TMG Impressum, same approach
@@ -83,7 +84,7 @@ when needed.
    Einschränkung / Widerspruch / Datenübertragbarkeit, forwards via SMTP
    to the configured DPO, writes audit-log entry
 - ✅ Audit log (DSGVO Art. 30) of every session view/export/delete
-- ✅ Local-only: zero cloud API calls for chat / STT / TTS / embeddings
+- ✅ Local inference options for chat, STT, TTS and embeddings; Edge TTS is an optional cloud service
 - ✅ HTTPS via mkcert (so iPad/tablet browsers grant microphone access)
 
 ---
@@ -173,8 +174,7 @@ Secrets (just `SMTP_PASSWORD` right now) live in `.env`, loaded via
 
 ## Deployment into a practice website
 
-The chatbot is designed to be embedded into the practice's existing site
-(typically Vercel / Netlify / their own CMS). The clean path:
+The chatbot can be embedded into a website. The following is a development example for synthetic data only. Do not expose a live practice system via a quick tunnel; review authentication, TLS and data handling before deployment:
 
 1. **Expose the chatbot publicly via Cloudflare Tunnel** (free, ~10 min):
    ```bash
@@ -200,10 +200,9 @@ See full setup notes in [`docs/tomedo.md`](#).
 
 ---
 
-## DSGVO posture
+## Privacy and deployment considerations
 
-- **No external transmission** of patient data. STT, LLM, TTS, embeddings
-  all run on the local machine.
+- STT, LLM and embeddings can run locally; local TTS options are available. Optional Edge TTS, email and other integrations require a review of external data flows.
 - **Article 13 information** at `/datenschutz`, rendered from config.
 - **Article 30 audit trail** in the `audit_log` table (configurable retention).
 - **Data subject rights operational**: `POST /dsgvo/request` forwards
@@ -212,9 +211,9 @@ See full setup notes in [`docs/tomedo.md`](#).
   Datenschutzerklärung on the patient view consent screen.
 - **Configurable retention**: `dsgvo.retention_session_hours` (default 24h)
   and `dsgvo.retention_audit_days` (default 90d).
-- **The only outbound channels**: SMTP to your configured mail provider
-  (use a German DSGVO-friendly one like mailbox.org/posteo) and Ollama model
-  downloads on first run.
+- Review outbound email, optional cloud TTS, website crawling, model downloads and any public exposure.
+
+The listed features are not a certification of GDPR compliance or clinical readiness. Use synthetic data for demonstrations; obtain an appropriate security, privacy and clinical workflow review before using real patient data.
 
 ---
 
